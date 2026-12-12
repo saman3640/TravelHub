@@ -70,7 +70,7 @@ TravelHub یک پلتفرم B2B است: Platform → GSA → Tenant → User. م
 | `.../Guard.cs` | بررسی Invariant با خطای دامنه‌ای، نه `ArgumentException` |
 | `src/BuildingBlocks/BuildingBlocks.Contracts/IIntegrationEvent.cs` | قرارداد پیام بین سرویس‌ها |
 | `src/BuildingBlocks/BuildingBlocks.Testing/TestTimeProvider.cs` | زمان قطعی در تست |
-| `tests/UnitTests/BuildingBlocks.UnitTests/DomainPrimitivesTests.cs` | 5 تست برای پایه‌های بالا |
+| `tests/UnitTests/BuildingBlocks.UnitTests/DomainPrimitivesTests.cs` | 6 تست برای پایه‌های بالا |
 
 توجه: `BuildingBlocks.Application/Infrastructure/Messaging/Observability` عمداً ساخته نشدند. هر کدام در فازی ساخته می‌شوند که اولین کد واقعی را داشته باشند. ساخت پوشه خالی، بدهی بدون ارزش است.
 
@@ -93,14 +93,17 @@ dotnet new sln -n TravelHub
 dotnet new classlib ...              # BuildingBlocks.Domain / Contracts
 dotnet new xunit ...                 # BuildingBlocks.Testing / BuildingBlocks.UnitTests
 dotnet build TravelHub.sln           # موفق
-dotnet test tests/UnitTests/BuildingBlocks.UnitTests   # 5/5 موفق
+dotnet test tests/UnitTests/BuildingBlocks.UnitTests   # 6/6 موفق
+# Build نهایی: 0 Warning، 0 Error
 ```
 
 ## 7. کامیت‌ها
 
 | کامیت | توضیح |
 | --- | --- |
-| `7ce2a62` | `chore: bootstrap solution structure and architecture planning` |
+| `7ce2a62` | `chore(phase-0): bootstrap solution structure and architecture planning` |
+| `d7accd4` | `docs(planning): record phase-0 commit hash in the phase report` |
+| `45a03ba` | `chore(build): allow underscore names in test methods` |
 
 ## 8. بدهی فنی و کارهای باقی‌مانده
 

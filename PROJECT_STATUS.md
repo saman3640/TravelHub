@@ -10,7 +10,7 @@
 | فازهای کامل‌شده | Phase 0 |
 | تعداد سرویس‌های اجرایی | 0 |
 | Build | موفق (`dotnet build TravelHub.sln`) |
-| Unit Test | موفق (5 تست BuildingBlocks) |
+| Unit Test | موفق (6 تست BuildingBlocks) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
