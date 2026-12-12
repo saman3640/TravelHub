@@ -112,7 +112,16 @@ dotnet test TravelHub.sln    # Passed: 39, Failed: 0
 
 ## 6. کامیت‌ها
 
-<!-- COMMITS -->
+| کامیت | موضوع |
+| --- | --- |
+| `56ed6d9` | feat(domain): add shared money, currency and domain event base |
+| `aea1376` | feat(organization): model tenant and gsa aggregates |
+| `e65e866` | feat(wallet): model wallet with double-entry ledger |
+| `893b78f` | feat(reservation): model reservation lifecycle |
+| `5bc9920` | test(domain): cover organization, wallet and reservation invariants |
+| `5da69e2` | docs(phase-1): add ddd guide, adr-008 and phase-1 report |
+
+همه کامیت‌ها روی شاخه `develop`. `push` انجام نشده است.
 
 ## 7. مستندات تولیدشده
 
