@@ -100,7 +100,7 @@ dotnet test tests/UnitTests/BuildingBlocks.UnitTests   # 5/5 موفق
 
 | کامیت | توضیح |
 | --- | --- |
-| `<hash>` | `chore: bootstrap solution structure and architecture planning` |
+| `7ce2a62` | `chore: bootstrap solution structure and architecture planning` |
 
 ## 8. بدهی فنی و کارهای باقی‌مانده
 
