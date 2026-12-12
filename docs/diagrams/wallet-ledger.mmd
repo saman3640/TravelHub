@@ -1,0 +1,25 @@
+graph TB
+    subgraph WalletAgg["Wallet Aggregate"]
+        W["Wallet<br/>TenantId · Currency<br/>Available · Held"]
+        A1["LedgerAccount: Tenant Payable"]
+        A2["LedgerAccount: Platform Receivable"]
+    end
+
+    subgraph Ledger["دفتر کل (تغییرناپذیر)"]
+        E1["Entry #1<br/>DEBIT 10,000,000 IRR<br/>ref: reservation:42"]
+        E2["Entry #2<br/>CREDIT 10,000,000 IRR<br/>ref: reservation:42"]
+    end
+
+    subgraph Reversal["برگشت با سطر جبرانی"]
+        E3["Entry #3 (Reversal)<br/>CREDIT 10,000,000 IRR<br/>ref: reversal:reservation:42"]
+        E4["Entry #4 (Reversal)<br/>DEBIT 10,000,000 IRR<br/>ref: reversal:reservation:42"]
+    end
+
+    W --> A1
+    W --> A2
+    A1 --> E1
+    A2 --> E2
+    E1 -.->|"خطا در Provider"| E3
+    E2 -.->|"خطا در Provider"| E4
+
+    Note["قاعده: مجموع Debit = مجموع Credit<br/>موجودی = قابل بازسازی از Ledger<br/>هیچ سطری حذف یا ویرایش نمی‌شود"]

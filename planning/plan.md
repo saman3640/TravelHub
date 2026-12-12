@@ -1,0 +1,104 @@
+# برنامه اجرای TravelHub
+
+این فایل مرجع اصلی برای هر Agent یا توسعه‌دهنده‌ای است که پروژه را ادامه می‌دهد.
+
+- [PROJECT_STATUS.md](../PROJECT_STATUS.md) → الان کجاییم؟
+- [LEARNING_PROGRESS.md](../LEARNING_PROGRESS.md) → چه چیزی آموزش داده شده؟
+
+---
+
+## 1. قواعد کار (برای همه فازها، الزامی)
+
+1. **هر فاز یک فایل گزارش دارد:** `planning/phase-XX-<نام>.md`. فقط فاز جاری و فازهای گذشته گزارش دارند. گزارش هر فاز شامل: هدف، تصمیم‌ها، فایل‌های ساخته‌شده، دستورهای اجراشده، نتیجه Build/Test، کامیت‌ها، کارهای باقی‌مانده.
+2. **تعریف «تمام‌شده»:** Build سبز + تست مربوطه سبز + مستند فارسی + قابل مشاهده در یک سناریوی واقعی (تعریف کامل در بخش 28 پرامپت اصلی پروژه).
+3. **هیچ فاز را نصفه رها نکن.** اگر وقت تمام شد، وضعیت را در `PROJECT_STATUS.md` و فایل فاز بنویس تا نفر بعد ادامه دهد.
+4. **قبل از افزودن Package:** سازگاری با .NET 10، نسخه پایدار، وضعیت نگهداری و **Licensing** را بررسی کن. نسخه فقط در `Directory.Packages.props` ثبت می‌شود.
+5. **قبل از هر تکنولوژی جدید:** یک مستند در `docs/learning/` بنویس که به کد واقعی همان فاز ارجاع بدهد.
+6. **هر تصمیم معماری مهم** یک ADR در `docs/decisions/` می‌گیرد.
+7. **زبان:** کد انگلیسی، مستندات فارسی. اصطلاح انگلیسی را در کنار معادل فارسی بنویس.
+8. **کامیت کوچک و معنادار** با فرمت `<type>(<scope>): <subject>` (مثل `feat(wallet): add double-entry ledger`). یک کامیت برای یک تغییر منطقی.
+9. **فایل‌های موجود را بدون خواندن بازنویسی نکن.** تغییر مخرب نده.
+10. **هیچ Secret واقعی در Git نگذار.** فقط `.env.example`.
+
+---
+
+## 2. جدول فازها
+
+| فاز | نام | خروجی اصلی | وضعیت |
+| --- | --- | --- | --- |
+| 0 | Environment & Architecture Planning | مستندات معماری، ADR، Solution پایه | ✅ کامل |
+| 1 | Domain Modeling | Aggregate و Value Objectهای واقعی + Unit Test | ⬜ بعدی |
+| 2 | ASP.NET Core & REST API | Organization / Reservation / Wallet API | ⬜ |
+| 3 | Persistence | EF Core + PostgreSQL + Migration | ⬜ |
+| 4 | Clean Architecture & CQRS | لایه‌بندی نهایی، Command/Query | ⬜ |
+| 5 | Identity & Authorization | OpenIddict، Claim، Policy، Tenant Isolation | ⬜ |
+| 6 | Wallet & Payment | Ledger، Idempotency، Payment Simulator | ⬜ |
+| 7 | Network Communications | gRPC، WebSocket، SignalR، SocketLab | ⬜ |
+| 8 | Messaging | RabbitMQ، MassTransit، Outbox/Inbox | ⬜ |
+| 9 | Saga | Reservation State Machine + Compensation | ⬜ |
+| 10 | Gateway & Discovery | YARP، Consul | ⬜ |
+| 11 | Cache & Storage & Search | Redis، MinIO، Elasticsearch | ⬜ |
+| 12 | Observability | OpenTelemetry، Prometheus، Grafana، Kibana | ⬜ |
+| 13 | Docker Compose | محیط کامل با Health Check | ⬜ |
+| 14 | Kubernetes | Manifest و Helm | ⬜ |
+| 15 | Testing & CI/CD | Testcontainers، Pipeline | ⬜ |
+| 16 | Blazor Admin | پنل مدیریتی متصل به API | ⬜ |
+| 17 | Final Review | گزارش نهایی، Performance، امنیت | ⬜ |
+
+---
+
+## 3. ترتیب و وابستگی فازها
+
+```text
+Phase 0 ──► Phase 1 ──► Phase 4 (لایه‌بندی) ──► Phase 2 ──► Phase 3
+                                              │
+              Phase 5 ──► Phase 6 ──► Phase 8 ──► Phase 9
+                                     │
+              Phase 7 (مستقل، بعد از Phase 2) ─┘
+                                     │
+              Phase 10 ──► Phase 11 ──► Phase 12 ──► Phase 13 ──► Phase 14
+                                     │
+              Phase 15 (پایان هر فاز هم بخشی از آن تکمیل می‌شود)
+                                     │
+                              Phase 16 ──► Phase 17
+```
+
+نکته: ترتیب دقیق مقدس نیست. اما هر فاز به فاز قبل وابسته است مگر در همان جدول ذکر شده باشد. Phase 7 (SocketLab) مستقل است و می‌تواند زودتر انجام شود.
+
+---
+
+## 4. قواعد کیفیت کد (خلاصه پرامپت اصلی)
+
+- Nullable Reference Types فعال (در `Directory.Build.props`).
+- Business Logic در Endpoint یا Controller نوشته نمی‌شود.
+- `Domain` به `Infrastructure` وابسته نمی‌شود.
+- API موجودیت EF Core را مستقیم برنمی‌گرداند (همیشه DTO/Response).
+- مبلغ مالی فقط `decimal` با Currency مشخص.
+- `CancellationToken` در مسیرهای async منتقل می‌شود.
+- لاگ نباید Token، Password و داده مالی حساس ثبت کند.
+
+---
+
+## 5. ساختار گزارش هر فاز
+
+هر فایل `phase-XX-*.md` این بخش‌ها را دارد:
+
+```text
+1. هدف آموزشی
+2. مسئله کسب‌وکار
+3. معماری و تصمیم‌ها
+4. کارهای انجام‌شده (فایل به فایل)
+5. دستورهای اجرا و نتیجه Build/Test
+6. کامیت‌ها
+7. مستندات تولیدشده
+8. کارهای باقی‌مانده / بدهی فنی
+9. راهنمای شروع فاز بعد
+```
+
+---
+
+## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-12)
+
+Phase 0 کامل شد. فایل گزارش: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md).
+
+قدم بعدی: **Phase 1 — Domain Modeling**. جزئیات در [phase-01-domain-modeling.md](phase-01-domain-modeling.md).

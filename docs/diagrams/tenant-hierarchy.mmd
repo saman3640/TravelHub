@@ -1,0 +1,14 @@
+graph TB
+    P["Platform<br/>wallet: platform-wallet<br/>permission: Platform.*"]
+    P --> G1["GSA: Alborz Travel<br/>wallet: gsa-wallet<br/>permission: GSA.ManageTenants"]
+    P --> G2["GSA: Kavir Group<br/>wallet: gsa-wallet"]
+
+    G1 --> T1["Tenant: TehranAir Agency<br/>wallet: tenant-wallet<br/>permission: Tenant.*"]
+    G1 --> T2["Tenant: Caspian Tours<br/>wallet: tenant-wallet"]
+    G2 --> T3["Tenant: Desert Trips<br/>wallet: tenant-wallet"]
+
+    T1 --> U1["User: admin@tehranair<br/>TenantAdmin"]
+    T1 --> U2["User: agent@tehranair<br/>ReservationAgent"]
+    T2 --> U3["User: finance@caspian<br/>FinanceOperator"]
+
+    U2 -. "می‌تواند در چند Tenant عضو باشد" .-> T2

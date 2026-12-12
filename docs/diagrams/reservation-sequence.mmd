@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    participant C as Client (Tenant Agent)
+    participant G as YARP Gateway
+    participant R as Reservation.Api
+    participant O as Organization.Api (gRPC)
+    participant W as Wallet.Api (gRPC)
+    participant P as ProviderSimulator
+    participant MQ as RabbitMQ
+    participant PAY as Payment.Api
+    participant N as Notification
+
+    C->>G: POST /api/reservations + JWT
+    G->>G: Validate Token، CorrelationId
+    G->>R: POST /api/reservations
+    R->>O: GetTenant + CheckPermission (deadline 1s)
+    O-->>R: Tenant + Permission OK
+    R->>W: GetBalance (deadline 1s)
+    W-->>R: availableBalance
+    R->>P: POST /api/flights/search
+    P-->>R: offer + price
+    R->>R: Reservation.Requested (DB + Outbox)
+    R->>MQ: ReservationRequested (v1)
+    MQ->>PAY: ReservationRequested
+    MQ->>W: ReservationRequested
+    PAY->>PAY: Authorize
+    PAY->>MQ: PaymentAuthorized
+    W->>MQ: FundsHeld
+    MQ->>R: PaymentAuthorized + FundsHeld
+    R->>P: POST /api/flights/book
+    alt Provider موفق
+        P-->>R: PNRLOC
+        R->>R: Reservation.Confirmed
+        R->>MQ: ReservationConfirmed
+        MQ->>N: ReservationConfirmed
+        N-->>C: SignalR (status = Confirmed)
+    else Provider خطا
+        P-->>R: 500 / timeout
+        R->>MQ: SupplierBookingFailed
+        MQ->>PAY: RefundPayment (idempotent)
+        MQ->>W: ReleaseHold (idempotent)
+        PAY->>MQ: RefundCompleted
+        W->>MQ: FundsReleased
+        R->>R: Reservation.Failed
+        N-->>C: SignalR (status = Failed + دلیل)
+    end

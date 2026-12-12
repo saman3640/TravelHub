@@ -1,0 +1,28 @@
+stateDiagram-v2
+    [*] --> Requested: CreateReservationCommand
+
+    Requested --> AvailabilityChecked: AvailabilityChecked
+    AvailabilityChecked --> PaymentAuthorizing: PaymentAuthorizeRequested
+
+    PaymentAuthorizing --> PaymentAuthorized: PaymentAuthorized
+    PaymentAuthorizing --> Failed: PaymentFailed
+
+    PaymentAuthorized --> SupplierBooking: SupplierBookingRequested
+
+    SupplierBooking --> Confirmed: SupplierBooked
+    SupplierBooking --> Compensating: SupplierBookingFailed
+    SupplierBooking --> Compensating: Timeout (ProviderSagaTimeout)
+
+    Compensating --> Failed: RefundCompleted + FundsReleased
+    Compensating --> Compensating: RefundFailed (retry با backoff)
+
+    Requested --> Failed: TenantOrPermissionRejected
+    AvailabilityChecked --> Failed: InsufficientFunds
+
+    Confirmed --> Cancelling: CancelReservationCommand
+    Cancelling --> Cancelled: RefundCompleted
+    Cancelling --> Confirmed: RefundFailed (rollback وضعیت)
+
+    Failed --> [*]
+    Cancelled --> [*]
+    Confirmed --> [*]: رزرو تکمیل‌شده

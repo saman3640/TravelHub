@@ -1,0 +1,23 @@
+graph TB
+    subgraph Sync["همگام (کاربر منتظر است)"]
+        B1["Browser"] -->|"REST/JSON + JWT"| G1["Gateway"]
+        G1 -->|"REST/JSON"| S1["Reservation.Api"]
+        S1 -->|"gRPC Unary + Deadline"| S2["Organization.Api"]
+        S1 -->|"gRPC Server Streaming"| S3["Wallet.Api"]
+    end
+
+    subgraph Async["ناهمگام (کاربر منتظر نیست)"]
+        S1 -->|"Integration Event"| Q1[["RabbitMQ"]]
+        Q1 -->|"Event"| S4["Payment.Api"]
+        S4 -->|"Event"| Q1
+        Q1 -->|"Event"| S5["Notification.Api"]
+    end
+
+    subgraph Realtime["بلادرنگ (سرور آغاز می‌کند)"]
+        S5 -->|"SignalR (WebSocket)"| B1
+        S1 -->|"WebSocket خام"| B1
+    end
+
+    subgraph Lab["آموزشی، خارج از سیستم"]
+        T1["SocketLab Client"] -->|"TCP + Length-Prefix"| T2["SocketLab Server"]
+    end

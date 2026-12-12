@@ -1,0 +1,28 @@
+## .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Test and coverage
+TestResults/
+coverage*.xml
+coverage*.json
+*.coverage
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## Environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+secrets/
+
+## Local infrastructure data
+deploy/compose/data/
+*.log

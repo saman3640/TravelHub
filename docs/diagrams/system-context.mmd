@@ -1,0 +1,65 @@
+graph TB
+    subgraph Actors["بازیگران"]
+        PA["Platform Admin"]
+        GA["GSA Operator"]
+        TA["Tenant Admin / Agent"]
+        AD["Admin Panel (Blazor)"]
+    end
+
+    subgraph Edge["لبه"]
+        GW["YARP Gateway<br/>Routing · Rate Limit · CorrelationId"]
+    end
+
+    subgraph Services["سرویس‌ها"]
+        ID["Identity<br/>OpenIddict"]
+        ORG["Organization"]
+        RES["Reservation<br/>+ Visa"]
+        WAL["Wallet<br/>Ledger"]
+        PAY["Payment"]
+        NOT["Notification<br/>SignalR Hub"]
+        PROV["ProviderSimulator<br/>Airline · Hotel · Visa"]
+    end
+
+    subgraph Infra["زیرساخت"]
+        PG[("PostgreSQL<br/>DB per Service")]
+        MQ[["RabbitMQ<br/>MassTransit"]]
+        RD[("Redis")]
+        MIN[("MinIO")]
+        ES[("Elasticsearch")]
+        CONS["Consul"]
+        OTEL["OTel Collector<br/>Prometheus · Grafana"]
+    end
+
+    PA --> AD
+    GA --> AD
+    TA --> AD
+    AD -->|REST| GW
+    GW -->|REST| ORG
+    GW -->|REST| RES
+    GW -->|REST| WAL
+    GW -->|REST| PAY
+    GW -->|REST| ID
+    ID -.->|JWT| GW
+
+    RES -->|gRPC| ORG
+    RES -->|gRPC| WAL
+    RES -->|REST| PROV
+    RES <-->|Event| MQ
+    WAL <-->|Event| MQ
+    PAY <-->|Event| MQ
+    MQ --> NOT
+
+    ORG --> PG
+    RES --> PG
+    WAL --> PG
+    PAY --> PG
+    NOT --> MIN
+    RES --> MIN
+    RES --> RD
+    ORG --> RD
+    RES --> ES
+    GW --> CONS
+    Services --> OTEL
+
+    NOT -.->|SignalR| AD
+    RES -.->|WebSocket| AD

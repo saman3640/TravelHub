@@ -1,0 +1,50 @@
+graph LR
+    subgraph Platform["TravelHub Platform"]
+        subgraph GatewayC["Gateway"]
+            YARP["TravelHub.Gateway<br/>(YARP)"]
+        end
+        subgraph Business["سرویس‌های کسب‌وکار"]
+            ORG["Organization.Api"]
+            RES["Reservation.Api"]
+            WAL["Wallet.Api"]
+            PAY["Payment.Api"]
+        end
+        subgraph Support["سرویس‌های پشتیبان"]
+            ID["Identity.Api"]
+            NOT["Notification.Api"]
+            PROV["ProviderSimulator.Api"]
+        end
+        subgraph Data["داده"]
+            ODB[("organization DB")]
+            RDB[("reservation DB")]
+            WDB[("wallet DB")]
+            PDB[("payment DB")]
+            NDB[("notification DB")]
+            IDB[("identity DB")]
+        end
+        subgraph Local["زیرساخت پیام"]
+            RMQ[["RabbitMQ"]]
+        end
+    end
+
+    ORG --> ODB
+    RES --> RDB
+    WAL --> WDB
+    PAY --> PDB
+    NOT --> NDB
+    ID --> IDB
+
+    YARP --> ORG
+    YARP --> RES
+    YARP --> WAL
+    YARP --> PAY
+    YARP --> ID
+
+    RES -- "gRPC" --> ORG
+    RES -- "gRPC" --> WAL
+    RES -- "Command/Event" --> RMQ
+    RMQ -- "Event" --> WAL
+    RMQ -- "Event" --> PAY
+    RMQ -- "Event" --> NOT
+    WAL -- "Event" --> RMQ
+    PAY -- "Event" --> RMQ
