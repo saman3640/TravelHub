@@ -2,7 +2,7 @@
 
 پلتفرم توزیع و رزرو خدمات سفر برای کسب‌وکارها (B2B). آژانس‌های مسافرتی، GSA و کاربران آن‌ها از طریق این پلتفرم پرواز، هتل، ویزا و کیف پول را مدیریت می‌کنند.
 
-> وضعیت فعلی: **Phase 0 (برنامه‌ریزی و معماری) کامل شده است.** هیچ سرویس اجرایی هنوز وجود ندارد. وضعیت دقیق در [PROJECT_STATUS.md](PROJECT_STATUS.md) است.
+> وضعیت فعلی: **Phase 0 (برنامه‌ریزی و معماری) و Phase 1 (مدل دامنه) کامل شده‌اند.** هیچ سرویس اجرایی هنوز وجود ندارد. وضعیت دقیق در [PROJECT_STATUS.md](PROJECT_STATUS.md) است.
 
 ## مدل سازمانی
 
@@ -42,7 +42,7 @@ docker --version
 
 # Build و Unit Test
 dotnet build TravelHub.sln
-dotnet test tests/UnitTests/BuildingBlocks.UnitTests
+dotnet test TravelHub.sln
 
 # اجرای کل محیط (از Phase 13 به بعد)
 # docker compose -f deploy/compose/docker-compose.yml up -d
@@ -73,6 +73,7 @@ planning/             برنامه فازها و گزارش کار هر فاز
 
 - [نمای کلی سیستم](docs/architecture/system-overview.md)
 - [مدل دامنه](docs/architecture/domain-model.md)
+- [آموزش DDD](docs/learning/ddd.md)
 - [نقشه Context](docs/architecture/context-map.md)
 - [مرز سرویس‌ها](docs/architecture/service-boundaries.md)
 - [مالکیت داده](docs/architecture/database-ownership.md)

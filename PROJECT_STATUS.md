@@ -1,16 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-12 — پایان Phase 0
+آخرین به‌روزرسانی: 2026-12-12 — پایان Phase 1
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 1 — Domain Modeling (شروع نشده) |
-| فازهای کامل‌شده | Phase 0 |
+| فاز جاری | Phase 2 — ASP.NET Core & REST API (شروع نشده) |
+| فازهای کامل‌شده | Phase 0، Phase 1 |
 | تعداد سرویس‌های اجرایی | 0 |
-| Build | موفق (`dotnet build TravelHub.sln`) |
-| Unit Test | موفق (6 تست BuildingBlocks) |
+| پروژه‌های Solution | 10 (3 BuildingBlocks، 3 Domain، 4 تست) |
+| Build | موفق — 0 Warning، 0 Error |
+| Unit Test | موفق (39 تست) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -23,6 +24,14 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 1)
+
+- `Organization.Domain`: Aggregateهای `Tenant` و `Gsa`، `OrganizationUser`، Value Objectهای `TenantCode` و `ContactInfo`، رخدادهای `TenantCreated`/`TenantActivated`/`TenantSuspended`.
+- `Wallet.Domain`: Aggregate `Wallet` با `Available`/`Held`، `LedgerEntry` تغییرناپذیر (Double-entry)، رخدادهای `WalletCreated`/`FundsDeposited`/`FundsHeld`/`HoldReleased`/`FundsTransferred`.
+- `Reservation.Domain`: Aggregate `Reservation` با گذار وضعیت، `ReservationItem`، `DateRange`، رخدادهای `ReservationRequested`/`Confirmed`/`Failed`/`Cancelled`.
+- Shared Kernel: `Money` و `Currency` در `BuildingBlocks.Domain` ([ADR-008](docs/decisions/ADR-008-shared-kernel-money.md)).
+- 3 پروژه تست دامنه (33 تست) + 6 تست BuildingBlocks.
 
 ## آنچه ساخته شده است (Phase 0)
 
@@ -38,7 +47,7 @@
 
 | مورد | فاز |
 | --- | --- |
-| سرویس‌های واقعی و Endpointها | Phase 1–2 |
+| سرویس‌های اجرایی و Endpointها | Phase 2 |
 | PostgreSQL و Migration | Phase 3 |
 | Identity و Authorization | Phase 5 |
 | Wallet، Payment، Ledger | Phase 6 |
@@ -59,4 +68,6 @@
 
 ## قدم بعدی
 
-Phase 1: طراحی Aggregateها و Value Objectهای واقعی (Tenant، User، Wallet، Reservation) با Unit Test، بدون API و بدون Database.
+Phase 2: Minimal API روی همین Aggregateها با ذخیره‌سازی در حافظه، Problem Details، Validation و OpenAPI. بدون Database.
+
+بدهی فنی Phase 1 در [planning/phase-01-domain-modeling.md](planning/phase-01-domain-modeling.md) بخش 8 ثبت شده است.

@@ -17,11 +17,23 @@
 | مرز سرویس و مالکیت داده | `docs/architecture/service-boundaries.md` | — | ⬜ |
 | ADR و ثبت تصمیم | `docs/decisions/README.md` | پوشه `docs/decisions` | ⬜ |
 
+## Phase 1 — Domain Modeling
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| DDD و Anemic Domain Model | `docs/learning/ddd.md` | `src/Services/Organization/Organization.Domain/Aggregates/Tenant.cs` | ⬜ |
+| Entity در برابر Value Object | `docs/learning/ddd.md` | `ValueObjects/Money.cs`، `ValueObjects/TenantCode.cs` | ⬜ |
+| Aggregate و مرز تراکنش | `docs/learning/ddd.md` | `Aggregates/Wallet.cs`، `Entities/LedgerEntry.cs` | ⬜ |
+| Invariant و DomainException | `docs/learning/ddd.md` | `Primitives/Exceptions` و `Guard` | ⬜ |
+| Domain Event | `docs/learning/ddd.md` | `Primitives/DomainEvent.cs`، `Events/WalletEvents.cs` | ⬜ |
+| Ledger دوطرفه (Double-entry) | `docs/learning/ddd.md` | `Wallet.RecordPair` و `WalletTests.AssertBalanced` | ⬜ |
+| Shared Kernel برای پول | `docs/decisions/ADR-008-shared-kernel-money.md` | `BuildingBlocks.Domain/ValueObjects/Money.cs` | ⬜ |
+| تست دامنه بدون دیتابیس | `docs/learning/ddd.md` | `tests/UnitTests/Wallet.UnitTests` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
 | --- | --- |
-| 1 | DDD، Aggregate، Invariant، Anemic Domain Model، Unit Test دامنه |
 | 2 | Minimal API، Middleware، Problem Details، OpenAPI، Validation |
 | 3 | EF Core، Migration، Index، Concurrency، PostgreSQL |
 | 4 | Clean Architecture، CQRS، Mediator، Pipeline Behavior |

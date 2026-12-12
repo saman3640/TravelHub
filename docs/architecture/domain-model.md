@@ -127,10 +127,14 @@ public void Suspend(string reason)
 
 | مورد | وضعیت |
 | --- | --- |
-| `Entity`، `AggregateRoot`، `ValueObject`، `DomainException` | ✅ در `BuildingBlocks.Domain` |
-| Aggregateهای بالا | ⬜ Phase 1 |
-| Value Objectهای `Money`/`Currency` | ⬜ Phase 1 و 6 |
-| Domain Eventهای واقعی | ⬜ Phase 1 |
+| `Entity`، `AggregateRoot`، `ValueObject`، `DomainException`، `DomainEvent` | ✅ در `BuildingBlocks.Domain` |
+| `Money`، `Currency` | ✅ Phase 1 — `BuildingBlocks.Domain/ValueObjects` ([ADR-008](../decisions/ADR-008-shared-kernel-money.md)) |
+| `Tenant`، `Gsa`، `OrganizationUser` | ✅ Phase 1 — `src/Services/Organization/Organization.Domain` |
+| `Wallet`، `LedgerEntry` | ✅ Phase 1 — `src/Services/Wallet/Wallet.Domain` |
+| `Reservation`، `ReservationItem`، `DateRange` | ✅ Phase 1 — `src/Services/Reservation/Reservation.Domain` |
+| Domain Eventهای واقعی | ✅ Phase 1 |
+| `Payment`، `VisaRequest`، `Transaction` | ⬜ Phase 6 و 9 |
+| نگاشت EF Core | ⬜ Phase 3 |
 
 ## ۸. تمرین
 

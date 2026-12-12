@@ -27,8 +27,8 @@
 | فاز | نام | خروجی اصلی | وضعیت |
 | --- | --- | --- | --- |
 | 0 | Environment & Architecture Planning | مستندات معماری، ADR، Solution پایه | ✅ کامل |
-| 1 | Domain Modeling | Aggregate و Value Objectهای واقعی + Unit Test | ⬜ بعدی |
-| 2 | ASP.NET Core & REST API | Organization / Reservation / Wallet API | ⬜ |
+| 1 | Domain Modeling | Aggregate و Value Objectهای واقعی + Unit Test | ✅ کامل |
+| 2 | ASP.NET Core & REST API | Organization / Reservation / Wallet API | ⬜ بعدی |
 | 3 | Persistence | EF Core + PostgreSQL + Migration | ⬜ |
 | 4 | Clean Architecture & CQRS | لایه‌بندی نهایی، Command/Query | ⬜ |
 | 5 | Identity & Authorization | OpenIddict، Claim، Policy، Tenant Isolation | ⬜ |
@@ -99,6 +99,9 @@ Phase 0 ──► Phase 1 ──► Phase 4 (لایه‌بندی) ──► Phas
 
 ## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-12)
 
-Phase 0 کامل شد. فایل گزارش: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md).
+Phase 0 و Phase 1 کامل شدند.
 
-قدم بعدی: **Phase 1 — Domain Modeling**. جزئیات در [phase-01-domain-modeling.md](phase-01-domain-modeling.md).
+- گزارش Phase 0: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md)
+- گزارش Phase 1: [phase-01-domain-modeling.md](phase-01-domain-modeling.md)
+
+Build سبز (0 Warning) و 39 تست سبز. قدم بعدی: **Phase 2 — ASP.NET Core & REST API**. جزئیات در [phase-02-aspnet-rest-api.md](phase-02-aspnet-rest-api.md).
