@@ -2,7 +2,7 @@ using BuildingBlocks.Web.Paging;
 using BuildingBlocks.Web.Validation;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Organization.Api.Contracts;
-using Organization.Api.Persistence;
+using Organization.Infrastructure.Persistence;
 using TravelHub.Organization.Domain.Aggregates;
 using TravelHub.Organization.Domain.Ids;
 using TravelHub.Organization.Domain.ValueObjects;
@@ -68,48 +68,61 @@ public static class OrganizationEndpoints
         return app;
     }
 
-    private static Created<GsaResponse> CreateGsa(CreateGsaRequest request, IGsaRepository repository)
+    private static async Task<Created<GsaResponse>> CreateGsa(
+        CreateGsaRequest request,
+        IGsaRepository repository,
+        CancellationToken cancellationToken)
     {
         var gsa = Gsa.Create(request.Name, request.Code);
-        repository.Add(gsa);
+        await repository.AddAsync(gsa, cancellationToken);
 
         return TypedResults.Created($"/api/gsas/{gsa.Id.Value}", GsaResponse.From(gsa));
     }
 
-    private static Ok<PagedResult<GsaResponse>> ListGsas(
+    private static async Task<Ok<PagedResult<GsaResponse>>> ListGsas(
         IGsaRepository repository,
         int page = 1,
-        int pageSize = Paging.DefaultPageSize)
+        int pageSize = Paging.DefaultPageSize,
+        CancellationToken cancellationToken = default)
     {
-        var result = Paging.From(repository.ListAll().Select(GsaResponse.From), page, pageSize);
+        var gsas = await repository.ListAllAsync(cancellationToken);
+        var result = Paging.From(gsas.Select(GsaResponse.From), page, pageSize);
 
         return TypedResults.Ok(result);
     }
 
-    private static Ok<GsaResponse> GetGsa(Guid gsaId, IGsaRepository repository) =>
-        TypedResults.Ok(GsaResponse.From(repository.GetById(new GsaId(gsaId))));
+    private static async Task<Ok<GsaResponse>> GetGsa(
+        Guid gsaId,
+        IGsaRepository repository,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(GsaResponse.From(await repository.GetByIdAsync(new GsaId(gsaId), cancellationToken)));
 
-    private static Ok<GsaResponse> DeactivateGsa(
+    private static async Task<Ok<GsaResponse>> DeactivateGsa(
         Guid gsaId,
         IGsaRepository gsas,
-        ITenantRepository tenants)
+        ITenantRepository tenants,
+        CancellationToken cancellationToken)
     {
-        var gsa = gsas.GetById(new GsaId(gsaId));
+        var gsa = await gsas.GetByIdAsync(new GsaId(gsaId), cancellationToken);
 
         // The count comes from the tenant store; the aggregate cannot see another aggregate.
-        gsa.Deactivate(tenants.CountActive(gsa.Id));
+        var activeTenantCount = await tenants.CountActiveAsync(gsa.Id, cancellationToken);
+        gsa.Deactivate(activeTenantCount);
+
+        await gsas.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(GsaResponse.From(gsa));
     }
 
-    private static Created<TenantResponse> CreateTenant(
+    private static async Task<Created<TenantResponse>> CreateTenant(
         Guid gsaId,
         CreateTenantRequest request,
         IGsaRepository gsas,
         ITenantRepository tenants,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var gsa = gsas.GetById(new GsaId(gsaId));
+        var gsa = await gsas.GetByIdAsync(new GsaId(gsaId), cancellationToken);
 
         var tenant = Tenant.Create(
             gsa.Id,
@@ -118,70 +131,88 @@ public static class OrganizationEndpoints
             ContactInfo.Create(request.Contact.Email, request.Contact.Phone, request.Contact.Address),
             clock);
 
-        tenants.Add(tenant);
+        await tenants.AddAsync(tenant, cancellationToken);
 
         return TypedResults.Created($"/api/tenants/{tenant.Id.Value}", TenantResponse.From(tenant));
     }
 
-    private static Ok<PagedResult<TenantResponse>> ListTenantsOfGsa(
+    private static Task<Ok<PagedResult<TenantResponse>>> ListTenantsOfGsa(
         Guid gsaId,
         ITenantRepository repository,
         int page = 1,
-        int pageSize = Paging.DefaultPageSize) =>
-        ListTenants(repository, gsaId, null, page, pageSize);
+        int pageSize = Paging.DefaultPageSize,
+        CancellationToken cancellationToken = default) =>
+        ListTenants(repository, gsaId, null, page, pageSize, cancellationToken);
 
-    private static Ok<PagedResult<TenantResponse>> ListTenants(
+    private static async Task<Ok<PagedResult<TenantResponse>>> ListTenants(
         ITenantRepository repository,
         Guid? gsaId = null,
         string? status = null,
         int page = 1,
-        int pageSize = Paging.DefaultPageSize)
+        int pageSize = Paging.DefaultPageSize,
+        CancellationToken cancellationToken = default)
     {
-        var items = repository
-            .ListAll(new TenantStatusFilter(gsaId, status))
-            .Select(TenantResponse.From);
+        var tenants = await repository.ListAllAsync(new TenantStatusFilter(gsaId, status), cancellationToken);
+        var items = tenants.Select(TenantResponse.From);
 
         return TypedResults.Ok(Paging.From(items, page, pageSize));
     }
 
-    private static Ok<TenantResponse> GetTenant(Guid tenantId, ITenantRepository repository) =>
-        TypedResults.Ok(TenantResponse.From(repository.GetById(new TenantId(tenantId))));
+    private static async Task<Ok<TenantResponse>> GetTenant(
+        Guid tenantId,
+        ITenantRepository repository,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(TenantResponse.From(await repository.GetByIdAsync(new TenantId(tenantId), cancellationToken)));
 
-    private static Ok<TenantResponse> ActivateTenant(Guid tenantId, ITenantRepository repository, TimeProvider clock)
+    private static async Task<Ok<TenantResponse>> ActivateTenant(
+        Guid tenantId,
+        ITenantRepository repository,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var tenant = repository.GetById(new TenantId(tenantId));
+        var tenant = await repository.GetByIdAsync(new TenantId(tenantId), cancellationToken);
         tenant.Activate(clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(TenantResponse.From(tenant));
     }
 
-    private static Ok<TenantResponse> SuspendTenant(
+    private static async Task<Ok<TenantResponse>> SuspendTenant(
         Guid tenantId,
         SuspendTenantRequest request,
         ITenantRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var tenant = repository.GetById(new TenantId(tenantId));
+        var tenant = await repository.GetByIdAsync(new TenantId(tenantId), cancellationToken);
         tenant.Suspend(request.Reason, clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(TenantResponse.From(tenant));
     }
 
-    private static Ok<TenantResponse> ReactivateTenant(Guid tenantId, ITenantRepository repository, TimeProvider clock)
+    private static async Task<Ok<TenantResponse>> ReactivateTenant(
+        Guid tenantId,
+        ITenantRepository repository,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var tenant = repository.GetById(new TenantId(tenantId));
+        var tenant = await repository.GetByIdAsync(new TenantId(tenantId), cancellationToken);
         tenant.Reactivate(clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(TenantResponse.From(tenant));
     }
 
-    private static Created<OrganizationUserResponse> AddUser(
+    private static async Task<Created<OrganizationUserResponse>> AddUser(
         Guid tenantId,
         AddUserRequest request,
-        ITenantRepository repository)
+        ITenantRepository repository,
+        CancellationToken cancellationToken)
     {
-        var tenant = repository.GetById(new TenantId(tenantId));
+        var tenant = await repository.GetByIdAsync(new TenantId(tenantId), cancellationToken);
         var user = tenant.AddUser(request.Email, request.DisplayName);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Created($"/api/tenants/{tenantId}/users/{user.Id.Value}", OrganizationUserResponse.From(user));
     }

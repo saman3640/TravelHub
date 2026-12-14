@@ -1,7 +1,7 @@
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
 using Reservation.Api.Endpoints;
-using Reservation.Api.Persistence;
+using Reservation.Infrastructure;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IReservationRepository, InMemoryReservationRepository>();
+builder.Services.AddReservationPersistence(builder.Configuration);
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

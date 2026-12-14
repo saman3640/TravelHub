@@ -37,7 +37,7 @@ public sealed class LedgerEntry : Entity<LedgerEntryId>
 
     public LedgerEntryType Type { get; }
 
-    public Money Amount { get; }
+    public Money Amount { get; private set; }
 
     /// <summary>Business reference, for example "deposit:9f1c" or "reservation:2b7a".</summary>
     public string Reference { get; } = string.Empty;

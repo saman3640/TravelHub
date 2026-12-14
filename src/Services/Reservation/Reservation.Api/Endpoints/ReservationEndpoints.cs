@@ -3,7 +3,7 @@ using BuildingBlocks.Web.Paging;
 using BuildingBlocks.Web.Validation;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Reservation.Api.Contracts;
-using Reservation.Api.Persistence;
+using Reservation.Infrastructure.Persistence;
 using ReservationAggregate = TravelHub.Reservation.Domain.Aggregates.Reservation;
 using TravelHub.Reservation.Domain.Entities;
 using TravelHub.Reservation.Domain.Ids;
@@ -44,10 +44,11 @@ public static class ReservationEndpoints
         return app;
     }
 
-    private static Created<ReservationResponse> Create(
+    private static async Task<Created<ReservationResponse>> Create(
         CreateReservationRequest request,
         IReservationRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
         var items = request.Items.Select(item => ReservationItem.Create(
             item.Description,
@@ -61,58 +62,70 @@ public static class ReservationEndpoints
             items,
             clock);
 
-        repository.Add(reservation);
+        await repository.AddAsync(reservation, cancellationToken);
 
         return TypedResults.Created($"/api/reservations/{reservation.Id.Value}", ReservationResponse.From(reservation));
     }
 
-    private static Ok<PagedResult<ReservationResponse>> List(
+    private static async Task<Ok<PagedResult<ReservationResponse>>> List(
         IReservationRepository repository,
         Guid? tenantId = null,
         string? status = null,
         int page = 1,
-        int pageSize = Paging.DefaultPageSize)
+        int pageSize = Paging.DefaultPageSize,
+        CancellationToken cancellationToken = default)
     {
-        var items = repository.ListAll(tenantId, status).Select(ReservationResponse.From);
+        var reservations = await repository.ListAllAsync(tenantId, status, cancellationToken);
+        var items = reservations.Select(ReservationResponse.From);
 
         return TypedResults.Ok(Paging.From(items, page, pageSize));
     }
 
-    private static Ok<ReservationResponse> Get(Guid reservationId, IReservationRepository repository) =>
-        TypedResults.Ok(ReservationResponse.From(repository.GetById(new ReservationId(reservationId))));
+    private static async Task<Ok<ReservationResponse>> Get(
+        Guid reservationId,
+        IReservationRepository repository,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(ReservationResponse.From(
+            await repository.GetByIdAsync(new ReservationId(reservationId), cancellationToken)));
 
-    private static Ok<ReservationResponse> Confirm(
+    private static async Task<Ok<ReservationResponse>> Confirm(
         Guid reservationId,
         ConfirmReservationRequest request,
         IReservationRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var reservation = repository.GetById(new ReservationId(reservationId));
+        var reservation = await repository.GetByIdAsync(new ReservationId(reservationId), cancellationToken);
         reservation.MarkConfirmed(request.ProviderReference, clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(ReservationResponse.From(reservation));
     }
 
-    private static Ok<ReservationResponse> Cancel(
+    private static async Task<Ok<ReservationResponse>> Cancel(
         Guid reservationId,
         ReservationReasonRequest request,
         IReservationRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var reservation = repository.GetById(new ReservationId(reservationId));
+        var reservation = await repository.GetByIdAsync(new ReservationId(reservationId), cancellationToken);
         reservation.Cancel(request.Reason, clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(ReservationResponse.From(reservation));
     }
 
-    private static Ok<ReservationResponse> Fail(
+    private static async Task<Ok<ReservationResponse>> Fail(
         Guid reservationId,
         ReservationReasonRequest request,
         IReservationRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var reservation = repository.GetById(new ReservationId(reservationId));
+        var reservation = await repository.GetByIdAsync(new ReservationId(reservationId), cancellationToken);
         reservation.MarkFailed(request.Reason, clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(ReservationResponse.From(reservation));
     }

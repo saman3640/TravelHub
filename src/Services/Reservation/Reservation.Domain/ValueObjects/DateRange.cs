@@ -6,15 +6,20 @@ namespace TravelHub.Reservation.Domain.ValueObjects;
 /// <summary>Start and end of a stay or a flight. The end must be after the start.</summary>
 public sealed class DateRange : ValueObject
 {
+    // Required by EF Core materialization.
+    private DateRange()
+    {
+    }
+
     private DateRange(DateTimeOffset start, DateTimeOffset end)
     {
         Start = start;
         End = end;
     }
 
-    public DateTimeOffset Start { get; }
+    public DateTimeOffset Start { get; private set; }
 
-    public DateTimeOffset End { get; }
+    public DateTimeOffset End { get; private set; }
 
     public TimeSpan Duration => End - Start;
 

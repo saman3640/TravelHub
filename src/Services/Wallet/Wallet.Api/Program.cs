@@ -1,15 +1,17 @@
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
 using Scalar.AspNetCore;
+using Wallet.Api;
 using Wallet.Api.Endpoints;
-using Wallet.Api.Persistence;
+using Wallet.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IWalletRepository, InMemoryWalletRepository>();
+builder.Services.AddWalletPersistence(builder.Configuration);
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

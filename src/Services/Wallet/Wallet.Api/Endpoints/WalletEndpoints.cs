@@ -4,8 +4,8 @@ using BuildingBlocks.Web.Validation;
 using Microsoft.AspNetCore.Http.HttpResults;
 using TravelHub.Wallet.Domain.Ids;
 using Wallet.Api.Contracts;
+using Wallet.Infrastructure.Persistence;
 using WalletAggregate = TravelHub.Wallet.Domain.Aggregates.Wallet;
-using Wallet.Api.Persistence;
 
 namespace Wallet.Api.Endpoints;
 
@@ -48,7 +48,11 @@ public static class WalletEndpoints
         return app;
     }
 
-    private static Created<WalletResponse> Create(CreateWalletRequest request, IWalletRepository repository, TimeProvider clock)
+    private static async Task<Created<WalletResponse>> Create(
+        CreateWalletRequest request,
+        IWalletRepository repository,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
         var wallet = WalletAggregate.Create(
             request.OwnerId,
@@ -56,95 +60,104 @@ public static class WalletEndpoints
             Currency.From(request.Currency),
             clock);
 
-        repository.Add(wallet);
+        await repository.AddAsync(wallet, cancellationToken);
 
         return TypedResults.Created($"/api/wallets/{wallet.Id.Value}", WalletResponse.From(wallet));
     }
 
-    private static Ok<PagedResult<WalletResponse>> List(
+    private static async Task<Ok<PagedResult<WalletResponse>>> List(
         IWalletRepository repository,
         Guid? ownerId = null,
         int page = 1,
-        int pageSize = Paging.DefaultPageSize)
+        int pageSize = Paging.DefaultPageSize,
+        CancellationToken cancellationToken = default)
     {
-        var items = repository.ListAll(ownerId).Select(WalletResponse.From);
+        var wallets = await repository.ListAllAsync(ownerId, cancellationToken);
+        var items = wallets.Select(WalletResponse.From);
 
         return TypedResults.Ok(Paging.From(items, page, pageSize));
     }
 
-    private static Ok<WalletResponse> Get(Guid walletId, IWalletRepository repository) =>
-        TypedResults.Ok(WalletResponse.From(repository.GetById(new WalletId(walletId))));
+    private static async Task<Ok<WalletResponse>> Get(
+        Guid walletId,
+        IWalletRepository repository,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(WalletResponse.From(
+            await repository.GetByIdAsync(new WalletId(walletId), cancellationToken)));
 
-    private static Ok<PagedResult<LedgerEntryResponse>> ListEntries(
+    private static async Task<Ok<PagedResult<LedgerEntryResponse>>> ListEntries(
         Guid walletId,
         IWalletRepository repository,
         int page = 1,
-        int pageSize = Paging.DefaultPageSize)
+        int pageSize = Paging.DefaultPageSize,
+        CancellationToken cancellationToken = default)
     {
-        var wallet = repository.GetById(new WalletId(walletId));
+        var wallet = await repository.GetByIdAsync(new WalletId(walletId), cancellationToken);
 
         var entries = wallet.Entries
             .OrderByDescending(entry => entry.CreatedAt)
-            .Select(entry => new LedgerEntryResponse(
-                entry.Id.Value,
-                entry.Account.ToString(),
-                entry.Type.ToString(),
-                entry.Amount.Amount,
-                entry.Amount.Currency.Code,
-                entry.Reference,
-                entry.CreatedAt));
+            .Select(LedgerEntryResponse.From);
 
         return TypedResults.Ok(Paging.From(entries, page, pageSize));
     }
 
-    private static Ok<WalletResponse> Deposit(
+    private static async Task<Ok<WalletResponse>> Deposit(
         Guid walletId,
         MovementRequest request,
         IWalletRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var wallet = repository.GetById(new WalletId(walletId));
+        var wallet = await repository.GetByIdAsync(new WalletId(walletId), cancellationToken);
         wallet.Deposit(Money.Of(request.Amount, Currency.From(request.Currency)), request.Reference, clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(WalletResponse.From(wallet));
     }
 
-    private static Ok<WalletResponse> Hold(
+    private static async Task<Ok<WalletResponse>> Hold(
         Guid walletId,
         MovementRequest request,
         IWalletRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var wallet = repository.GetById(new WalletId(walletId));
+        var wallet = await repository.GetByIdAsync(new WalletId(walletId), cancellationToken);
         wallet.Hold(Money.Of(request.Amount, Currency.From(request.Currency)), request.Reference, clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(WalletResponse.From(wallet));
     }
 
-    private static Ok<WalletResponse> ReleaseHold(
+    private static async Task<Ok<WalletResponse>> ReleaseHold(
         Guid walletId,
         MovementRequest request,
         IWalletRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var wallet = repository.GetById(new WalletId(walletId));
+        var wallet = await repository.GetByIdAsync(new WalletId(walletId), cancellationToken);
         wallet.ReleaseHold(Money.Of(request.Amount, Currency.From(request.Currency)), request.Reference, clock);
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(WalletResponse.From(wallet));
     }
 
-    private static Ok<WalletResponse> Transfer(
+    private static async Task<Ok<WalletResponse>> Transfer(
         Guid walletId,
         TransferRequest request,
         IWalletRepository repository,
-        TimeProvider clock)
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
-        var wallet = repository.GetById(new WalletId(walletId));
+        var wallet = await repository.GetByIdAsync(new WalletId(walletId), cancellationToken);
         wallet.TransferTo(
             new WalletId(request.DestinationWalletId),
             Money.Of(request.Amount, Currency.From(request.Currency)),
             request.Reference,
             clock);
+
+        await repository.SaveChangesAsync(cancellationToken);
 
         return TypedResults.Ok(WalletResponse.From(wallet));
     }

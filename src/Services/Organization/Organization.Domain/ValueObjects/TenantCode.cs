@@ -10,9 +10,12 @@ namespace TravelHub.Organization.Domain.ValueObjects;
 /// </summary>
 public sealed partial class TenantCode : ValueObject
 {
+    // Required by EF Core materialization.
+    private TenantCode() => Value = string.Empty;
+
     private TenantCode(string value) => Value = value;
 
-    public string Value { get; }
+    public string Value { get; private set; }
 
     public static TenantCode Create(string? value)
     {

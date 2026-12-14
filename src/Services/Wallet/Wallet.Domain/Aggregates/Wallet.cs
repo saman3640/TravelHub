@@ -128,14 +128,14 @@ public sealed class Wallet : AggregateRoot<WalletId>
             LedgerEntryId.New(),
             WalletAccount.Available,
             LedgerEntryType.Debit,
-            amount,
+            Copy(amount),
             businessReference,
             clock.GetUtcNow()));
         _entries.Add(new LedgerEntry(
             LedgerEntryId.New(),
             WalletAccount.External,
             LedgerEntryType.Credit,
-            amount,
+            Copy(amount),
             businessReference,
             clock.GetUtcNow()));
 
@@ -153,10 +153,16 @@ public sealed class Wallet : AggregateRoot<WalletId>
         var now = clock.GetUtcNow();
 
         _entries.Add(new LedgerEntry(
-            LedgerEntryId.New(), debitAccount, LedgerEntryType.Debit, amount, reference, now));
+            LedgerEntryId.New(), debitAccount, LedgerEntryType.Debit, Copy(amount), reference, now));
         _entries.Add(new LedgerEntry(
-            LedgerEntryId.New(), creditAccount, LedgerEntryType.Credit, amount, reference, now));
+            LedgerEntryId.New(), creditAccount, LedgerEntryType.Credit, Copy(amount), reference, now));
     }
+
+    /// <summary>
+    /// Each ledger line owns its amount. Sharing one Money instance between two entries
+    /// makes an ORM treat the second one as the same object, which loses its columns.
+    /// </summary>
+    private static Money Copy(Money amount) => Money.Of(amount.Amount, amount.Currency);
 
     private void EnsurePositive(Money amount)
     {

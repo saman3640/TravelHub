@@ -6,6 +6,14 @@ namespace TravelHub.Organization.Domain.ValueObjects;
 /// <summary>How the platform reaches a tenant. Two contacts are equal when all three parts are equal.</summary>
 public sealed class ContactInfo : ValueObject
 {
+    // Required by EF Core materialization.
+    private ContactInfo()
+    {
+        Email = string.Empty;
+        Phone = string.Empty;
+        Address = string.Empty;
+    }
+
     private ContactInfo(string email, string phone, string address)
     {
         Email = email;
@@ -13,11 +21,11 @@ public sealed class ContactInfo : ValueObject
         Address = address;
     }
 
-    public string Email { get; }
+    public string Email { get; private set; }
 
-    public string Phone { get; }
+    public string Phone { get; private set; }
 
-    public string Address { get; }
+    public string Address { get; private set; }
 
     public static ContactInfo Create(string? email, string? phone, string? address)
     {
