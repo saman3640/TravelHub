@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-13 — پایان Phase 2
+آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 3
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 3 — Persistence (شروع نشده) |
-| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2 |
+| فاز جاری | Phase 4 — Clean Architecture & CQRS (شروع نشده) |
+| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2، Phase 3 |
 | تعداد سرویس‌های اجرایی | 3 (Organization، Reservation، Wallet) |
-| پروژه‌های Solution | 16 (4 BuildingBlocks، 3 Domain، 3 Api، 6 تست) |
+| پروژه‌های Solution | 20 (5 BuildingBlocks، 3 Domain، 3 Infrastructure، 3 Api، 6 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (56 تست) |
+| Unit + Integration Test | موفق (57 تست، 18 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,15 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 3)
+
+- `Organization.Infrastructure`، `Reservation.Infrastructure`، `Wallet.Infrastructure`: `DbContext`، `IEntityTypeConfiguration`، Repository Async و Migration جدا.
+- `BuildingBlocks.Persistence`: نگاشت مشترک `Money`/`Currency` و `UseXminAsConcurrencyToken`.
+- Migration اولیه روی PostgreSQL اجرا شد؛ جدول‌ها: `gsas`، `tenants`، `organization_users`، `reservations`، `reservation_items`، `wallets`، `wallet_ledger_entries`.
+- Optimistic Concurrency با `xmin` روی `wallets` + هندلر `409 wallet.concurrency_conflict`.
+- `docker-compose.yml` برای PostgreSQL و `dotnet-tools.json` برای `dotnet-ef`.
+- تست‌های API روی PostgreSQL واقعی + تست Lost Update با دو Context.
 
 ## آنچه ساخته شده است (Phase 2)
 
@@ -51,7 +60,7 @@
 
 | مورد | فاز |
 | --- | --- |
-| PostgreSQL و Migration | Phase 3 |
+| لایه Application و CQRS | Phase 4 |
 | Clean Architecture نهایی و CQRS | Phase 4 |
 | Identity و Authorization | Phase 5 |
 | Idempotency و Payment | Phase 6 |
@@ -73,6 +82,6 @@
 
 ## قدم بعدی
 
-Phase 3: EF Core + PostgreSQL. Repositoryهای `InMemory*` با Implementation واقعی عوض می‌شوند، Migration اضافه می‌شود و Endpointها دست نمی‌خورند. جزئیات: `planning/phase-03-persistence.md`.
+Phase 4: لایه Application، Command و Query، Validation Behavior و Architecture Test. جزئیات: `planning/phase-04-clean-architecture-cqrs.md`.
 
-بدهی فنی Phase 2 در [planning/phase-02-aspnet-rest-api.md](planning/phase-02-aspnet-rest-api.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 3 در [planning/phase-03-persistence.md](planning/phase-03-persistence.md) بخش 8 ثبت شده است.

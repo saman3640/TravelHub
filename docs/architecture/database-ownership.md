@@ -59,6 +59,19 @@
 - MinIO: Bucket نسخه‌دار برای فایل ویزا.
 - مقدار واقعی RPO/RTO در محیط آموزشی تعهد نمی‌شود؛ در سند عملیات (Phase 13) ثبت می‌شود.
 
-## ۸. وضعیت پیاده‌سازی
+## ۸. وضعیت پیاده‌سازی (پایان Phase 3)
 
-هیچ دیتابیسی هنوز ساخته نشده است. Phase 3 اولین Migration را برای Organization می‌سازد.
+سه دیتابیس منطقی ساخته شده‌اند، هر کدام با Context و Migration جدا:
+
+| سرویس | Database | جدول‌های واقعی | Migration |
+| --- | --- | --- | --- |
+| Organization | `travelhub_organization` | `gsas`، `tenants`، `organization_users` | `Organization.Infrastructure/Migrations` |
+| Reservation | `travelhub_reservation` | `reservations`، `reservation_items` | `Reservation.Infrastructure/Migrations` |
+| Wallet | `travelhub_wallet` | `wallets`، `wallet_ledger_entries` | `Wallet.Infrastructure/Migrations` |
+
+- نام Schema در پیاده‌سازی فعلی `public` است؛ تقسیم Schema به `org`/`res`/`wal` نیاز به تصمیم جدا دارد و انجام نشده است.
+- هر Context جدول تاریخچه‌ی Migration مخصوص خودش را دارد (`__organization_migrations`، `__reservation_migrations`، `__wallet_migrations`).بنابراین در تست، سه سرویس می‌توانند یک دیتابیس را شریک شوند.
+- Foreign Key بین سرویس‌ها وجود ندارد: `reservations.tenant_id` یک `uuid` ساده است.
+- Concurrency: `wallets` از `xmin` استفاده می‌کند. `reservations` هنوز `xmin` ندارد و در Phase 9 اضافه می‌شود.
+
+محیط محلی: `docker compose up -d postgres` دیتابیس Organization را می‌سازد و `deploy/postgres/init/01-databases.sql` دو دیتابیس دیگر را.

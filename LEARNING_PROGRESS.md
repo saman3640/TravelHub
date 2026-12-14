@@ -45,6 +45,20 @@
 | OpenAPI و Scalar | `docs/learning/aspnet-core.md` | `Program.cs` (هر سه API) | ⬜ |
 | تست یکپارچه با WebApplicationFactory | `docs/learning/aspnet-core.md` | `tests/IntegrationTests/TravelHub.Api.IntegrationTests` | ⬜ |
 
+## Phase 3 — Persistence
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| DbContext برای هر سرویس | `docs/learning/entity-framework-core.md` | `Wallet.Infrastructure/WalletDbContext.cs` | ⬜ |
+| Owned Type برای Value Object | `docs/learning/entity-framework-core.md` | `Configurations/WalletConfiguration.cs` | ⬜ |
+| Value Converter برای Currency | `docs/learning/entity-framework-core.md` | `BuildingBlocks.Persistence/MoneyMapping.cs` | ⬜ |
+| شناسه Strongly Typed | `docs/learning/entity-framework-core.md` | `TenantConfiguration` (`HasConversion`) | ⬜ |
+| Migration و Migration جدا برای هر سرویس | `docs/learning/entity-framework-core.md` | `*/Migrations/*_InitialCreate.cs` | ⬜ |
+| Index و Unique Constraint | `docs/learning/entity-framework-core.md` | `ux_wallets_owner_currency` | ⬜ |
+| Optimistic Concurrency با xmin | `docs/learning/database-transactions.md` | `UintRowVersion.cs`، `ConcurrencyExceptionHandler.cs` | ⬜ |
+| Lost Update و تست واقعی آن | `docs/learning/database-transactions.md` | `WalletConcurrencyTests` | ⬜ |
+| Repository Async و CancellationToken | `docs/learning/entity-framework-core.md` | `Persistence/*Repository.cs` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |

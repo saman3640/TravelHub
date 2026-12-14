@@ -29,8 +29,8 @@
 | 0 | Environment & Architecture Planning | مستندات معماری، ADR، Solution پایه | ✅ کامل |
 | 1 | Domain Modeling | Aggregate و Value Objectهای واقعی + Unit Test | ✅ کامل |
 | 2 | ASP.NET Core & REST API | Organization / Reservation / Wallet API | ✅ کامل |
-| 3 | Persistence | EF Core + PostgreSQL + Migration | ⬜ بعدی |
-| 4 | Clean Architecture & CQRS | لایه‌بندی نهایی، Command/Query | ⬜ |
+| 3 | Persistence | EF Core + PostgreSQL + Migration | ✅ کامل |
+| 4 | Clean Architecture & CQRS | لایه‌بندی نهایی، Command/Query | ⬜ بعدی |
 | 5 | Identity & Authorization | OpenIddict، Claim، Policy، Tenant Isolation | ⬜ |
 | 6 | Wallet & Payment | Ledger، Idempotency، Payment Simulator | ⬜ |
 | 7 | Network Communications | gRPC، WebSocket، SignalR، SocketLab | ⬜ |
@@ -97,12 +97,13 @@ Phase 0 ──► Phase 1 ──► Phase 4 (لایه‌بندی) ──► Phas
 
 ---
 
-## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-13)
+## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-14)
 
-Phase 0، Phase 1 و Phase 2 کامل شدند.
+Phase 0 تا Phase 3 کامل شدند.
 
 - گزارش Phase 0: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md)
 - گزارش Phase 1: [phase-01-domain-modeling.md](phase-01-domain-modeling.md)
 - گزارش Phase 2: [phase-02-aspnet-rest-api.md](phase-02-aspnet-rest-api.md)
+- گزارش Phase 3: [phase-03-persistence.md](phase-03-persistence.md)
 
-Build سبز (0 Warning) و 56 تست سبز. قدم بعدی: **Phase 3 — Persistence**. جزئیات در [phase-03-persistence.md](phase-03-persistence.md).
+Build سبز (0 Warning) و 57 تست سبز روی PostgreSQL واقعی. قدم بعدی: **Phase 4 — Clean Architecture & CQRS**. جزئیات در [phase-04-clean-architecture-cqrs.md](phase-04-clean-architecture-cqrs.md).
