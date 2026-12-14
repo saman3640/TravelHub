@@ -30,11 +30,25 @@
 | Shared Kernel برای پول | `docs/decisions/ADR-008-shared-kernel-money.md` | `BuildingBlocks.Domain/ValueObjects/Money.cs` | ⬜ |
 | تست دامنه بدون دیتابیس | `docs/learning/ddd.md` | `tests/UnitTests/Wallet.UnitTests` | ⬜ |
 
+## Phase 2 — ASP.NET Core & REST API
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Minimal API و Endpoint Group | `docs/learning/aspnet-core.md` | `src/Services/Organization/Organization.Api/Endpoints/OrganizationEndpoints.cs` | ⬜ |
+| ترتیب Middleware | `docs/learning/aspnet-core.md` | `Organization.Api/Program.cs` | ⬜ |
+| Correlation ID | `docs/learning/aspnet-core.md` | `BuildingBlocks.Web/CorrelationIdMiddleware.cs` | ⬜ |
+| Problem Details (RFC 9457) | `docs/learning/rest-api.md` | `BuildingBlocks.Web/ProblemDetails/DomainExceptionHandler.cs` | ⬜ |
+| کد خطای پایدار (`code`) | `docs/learning/rest-api.md` | `MapStatusCode` در همان فایل | ⬜ |
+| Validation شکل داده با DataAnnotations | `docs/learning/rest-api.md` | `BuildingBlocks.Web/Validation/ValidationFilter.cs` | ⬜ |
+| Pagination و Filtering | `docs/learning/rest-api.md` | `BuildingBlocks.Web/Paging/PagedResult.cs` | ⬜ |
+| DTO جدا از Entity | `docs/learning/rest-api.md` | `Organization.Api/Contracts/OrganizationContracts.cs` | ⬜ |
+| OpenAPI و Scalar | `docs/learning/aspnet-core.md` | `Program.cs` (هر سه API) | ⬜ |
+| تست یکپارچه با WebApplicationFactory | `docs/learning/aspnet-core.md` | `tests/IntegrationTests/TravelHub.Api.IntegrationTests` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
 | --- | --- |
-| 2 | Minimal API، Middleware، Problem Details، OpenAPI، Validation |
 | 3 | EF Core، Migration، Index، Concurrency، PostgreSQL |
 | 4 | Clean Architecture، CQRS، Mediator، Pipeline Behavior |
 | 5 | OAuth 2.0، OpenID Connect، JWT، Policy، Multi-tenancy، IDOR |

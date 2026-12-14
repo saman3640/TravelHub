@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-12 — پایان Phase 1
+آخرین به‌روزرسانی: 2026-12-13 — پایان Phase 2
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 2 — ASP.NET Core & REST API (شروع نشده) |
-| فازهای کامل‌شده | Phase 0، Phase 1 |
-| تعداد سرویس‌های اجرایی | 0 |
-| پروژه‌های Solution | 10 (3 BuildingBlocks، 3 Domain، 4 تست) |
+| فاز جاری | Phase 3 — Persistence (شروع نشده) |
+| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2 |
+| تعداد سرویس‌های اجرایی | 3 (Organization، Reservation، Wallet) |
+| پروژه‌های Solution | 16 (4 BuildingBlocks، 3 Domain، 3 Api، 6 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit Test | موفق (39 تست) |
+| Unit + Integration Test | موفق (56 تست) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -25,32 +25,36 @@
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
 
+## آنچه ساخته شده است (Phase 2)
+
+- `BuildingBlocks.Web`: `CorrelationIdMiddleware`، `DomainExceptionHandler` (ProblemDetails + نقشه Status از `code`)، `ValidationFilter<T>`، `PagedResult<T>` و `Paging`.
+- `Organization.Api`: ۱۱ Endpoint برای GSA و Tenant، Repository حافظه‌ای، DTO جدا از Aggregate، OpenAPI + Scalar.
+- `Reservation.Api`: ۵ Endpoint (ساخت، لیست، خواندن، Confirm، Cancel، Fail).
+- `Wallet.Api`: ۷ Endpoint (ساخت، لیست، خواندن، Ledger، Deposit، Hold، ReleaseHold، Transfer).
+- ۱۷ تست یکپارچه با `WebApplicationFactory` (بدون پورت و بدون دیتابیس).
+
 ## آنچه ساخته شده است (Phase 1)
 
-- `Organization.Domain`: Aggregateهای `Tenant` و `Gsa`، `OrganizationUser`، Value Objectهای `TenantCode` و `ContactInfo`، رخدادهای `TenantCreated`/`TenantActivated`/`TenantSuspended`.
-- `Wallet.Domain`: Aggregate `Wallet` با `Available`/`Held`، `LedgerEntry` تغییرناپذیر (Double-entry)، رخدادهای `WalletCreated`/`FundsDeposited`/`FundsHeld`/`HoldReleased`/`FundsTransferred`.
-- `Reservation.Domain`: Aggregate `Reservation` با گذار وضعیت، `ReservationItem`، `DateRange`، رخدادهای `ReservationRequested`/`Confirmed`/`Failed`/`Cancelled`.
-- Shared Kernel: `Money` و `Currency` در `BuildingBlocks.Domain` ([ADR-008](docs/decisions/ADR-008-shared-kernel-money.md)).
-- 3 پروژه تست دامنه (33 تست) + 6 تست BuildingBlocks.
+- `Organization.Domain`: `Tenant` و `Gsa`، `OrganizationUser`، `TenantCode`، `ContactInfo`، رخدادهای Tenant.
+- `Wallet.Domain`: `Wallet` با `Available`/`Held`، `LedgerEntry` تغییرناپذیر، پنج رخداد، Ledger دوطرفه.
+- `Reservation.Domain`: `Reservation` با گذار وضعیت، `ReservationItem`، `DateRange`، چهار رخداد.
+- Shared Kernel: `Money` و `Currency` ([ADR-008](docs/decisions/ADR-008-shared-kernel-money.md)).
+- 39 تست واحد دامنه و BuildingBlocks.
 
 ## آنچه ساخته شده است (Phase 0)
 
-- `TravelHub.sln` و پوشه‌بندی `src/`، `tests/`.
-- `Directory.Build.props` (TargetFramework، Nullable، ImplicitUsings)، `Directory.Packages.props` (مدیریت متمرکز نسخه Package)، `global.json` (SDK pin)، `.editorconfig`، `.gitignore`.
-- `BuildingBlocks.Domain`: `Entity<TId>`، `AggregateRoot<TId>`، `ValueObject`، `IDomainEvent`، `DomainException`، `Guard`.
-- `BuildingBlocks.Contracts`: قرارداد `IIntegrationEvent`.
-- `BuildingBlocks.Testing`: `TestTimeProvider` برای تست‌های قطعی.
-- 5 Unit Test برای این پایه‌ها.
+- `TravelHub.sln`، `Directory.Build.props`، `Directory.Packages.props`، `global.json`، `.editorconfig`، `.gitignore`.
+- `BuildingBlocks.Domain`، `BuildingBlocks.Contracts`، `BuildingBlocks.Testing`.
 - مستندات معماری، ADRها، نمودارها و پوشه `planning`.
 
 ## آنچه وجود ندارد (عمداً)
 
 | مورد | فاز |
 | --- | --- |
-| سرویس‌های اجرایی و Endpointها | Phase 2 |
 | PostgreSQL و Migration | Phase 3 |
+| Clean Architecture نهایی و CQRS | Phase 4 |
 | Identity و Authorization | Phase 5 |
-| Wallet، Payment، Ledger | Phase 6 |
+| Idempotency و Payment | Phase 6 |
 | gRPC، WebSocket، SignalR، SocketLab | Phase 7 |
 | RabbitMQ، Saga، Outbox/Inbox | Phase 8–9 |
 | YARP، Consul، Redis، MinIO، Elasticsearch | Phase 10–11 |
@@ -62,12 +66,13 @@
 ## ریسک‌های شناسایی‌شده
 
 1. **Licensing:** MediatR نسخه 13+ و MassTransit نسخه 9+ تجاری شده‌اند. تصمیم: MediatR 12.x (Apache-2.0) یا Abstraction داخلی، و MassTransit 8.x. جزئیات: [ADR-004](docs/decisions/ADR-004-messaging.md).
-2. **تعداد پروژه‌ها:** 40+ پروژه در Solution. Build باید سریع بماند؛ ساخت سرویس‌ها فقط در فاز مربوط به خودش انجام می‌شود.
-3. **Consul و Kubernetes:** در Kubernetes، Service Discovery بومی وجود دارد. استفاده هم‌زمان از هر دو باید مستند و محدود شود.
-4. **ابزارهای سنگین (ELK، Grafana، Prometheus):** مصرف RAM بالا. Compose باید پروفایل‌بندی شود تا فقط بخش لازم بالا بیاید.
+2. **امنیت Package:** `Microsoft.AspNetCore.OpenApi` 10.0.9 به `Microsoft.OpenApi` 2.0.0 وابسته است که `NU1903` دارد. با Pin مرکزی به 2.13.1 رفع شد. با هر به‌روزرسانی SDK دوباره بررسی شود.
+3. **تعداد پروژه‌ها:** 16 پروژه در Solution. Build باید سریع بماند؛ ساخت سرویس‌ها فقط در فاز مربوط انجام می‌شود.
+4. **Consul و Kubernetes:** در Kubernetes، Service Discovery بومی است. استفاده هم‌زمان باید مستند و محدود شود.
+5. **ابزارهای سنگین (ELK، Grafana، Prometheus):** مصرف RAM بالا. Compose باید پروفایل‌بندی شود.
 
 ## قدم بعدی
 
-Phase 2: Minimal API روی همین Aggregateها با ذخیره‌سازی در حافظه، Problem Details، Validation و OpenAPI. بدون Database.
+Phase 3: EF Core + PostgreSQL. Repositoryهای `InMemory*` با Implementation واقعی عوض می‌شوند، Migration اضافه می‌شود و Endpointها دست نمی‌خورند. جزئیات: `planning/phase-03-persistence.md`.
 
-بدهی فنی Phase 1 در [planning/phase-01-domain-modeling.md](planning/phase-01-domain-modeling.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 2 در [planning/phase-02-aspnet-rest-api.md](planning/phase-02-aspnet-rest-api.md) بخش 8 ثبت شده است.
