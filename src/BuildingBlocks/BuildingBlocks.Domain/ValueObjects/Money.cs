@@ -14,15 +14,18 @@ public sealed class Money : ValueObject
     /// <summary>Largest value that fits in decimal(19,4).</summary>
     public const decimal MaxAmount = 99_999_999_999_999.9999m;
 
+    // Required by EF Core materialization. The factory methods stay the only public path.
+    private Money() => Currency = null!;
+
     private Money(decimal amount, Currency currency)
     {
         Amount = amount;
         Currency = currency;
     }
 
-    public decimal Amount { get; }
+    public decimal Amount { get; private set; }
 
-    public Currency Currency { get; }
+    public Currency Currency { get; private set; }
 
     public bool IsZero => Amount == 0m;
 

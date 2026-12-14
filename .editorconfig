@@ -37,6 +37,11 @@ dotnet_naming_symbols.async_methods.required_modifiers = async
 dotnet_naming_style.end_with_async.required_suffix = Async
 dotnet_naming_style.end_with_async.capitalization = pascal_case
 
+# EF Core writes migrations; generated code is not hand-edited, so style analyzers are off.
+[src/**/Migrations/*.cs]
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1062.severity = none
+
 # Test method names use Given_When_Then, so CA1707 (no underscores) is off for tests.
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none

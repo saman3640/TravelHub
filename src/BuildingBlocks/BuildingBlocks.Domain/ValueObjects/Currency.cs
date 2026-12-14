@@ -13,9 +13,12 @@ public sealed class Currency : ValueObject
     private static readonly Currency Usd = new("USD");
     private static readonly Currency Eur = new("EUR");
 
+    // Required by EF Core materialization.
+    private Currency() => Code = string.Empty;
+
     private Currency(string code) => Code = code;
 
-    public string Code { get; }
+    public string Code { get; private set; }
 
     public static Currency IRR => Irr;
 
