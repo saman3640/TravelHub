@@ -1,4 +1,4 @@
-namespace BuildingBlocks.Web.Paging;
+namespace BuildingBlocks.Application.Paging;
 
 /// <summary>
 /// One page of a list plus the information a client needs to walk the pages.
