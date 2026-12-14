@@ -1,0 +1,23 @@
+# Local infrastructure for TravelHub.
+# Start only what you need: docker compose up -d postgres
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: travelhub-postgres
+    environment:
+      POSTGRES_USER: travelhub
+      POSTGRES_PASSWORD: travelhub
+      POSTGRES_DB: travelhub_organization
+    ports:
+      - "5432:5432"
+    volumes:
+      - travelhub-postgres-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travelhub -d travelhub_organization"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  travelhub-postgres-data:
