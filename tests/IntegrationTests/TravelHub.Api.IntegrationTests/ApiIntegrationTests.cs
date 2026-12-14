@@ -198,9 +198,10 @@ public sealed class ReservationApiTests : ApiTestBase, IClassFixture<PostgresFix
             },
         }));
 
+        // Phase 4: the request validator catches this before the domain runs.
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = await ReadJson(response);
-        Assert.Equal("date_range.invalid", body.GetProperty("code").GetString());
+        Assert.Equal("validation.failed", body.GetProperty("code").GetString());
     }
 
     [PostgresFact]
