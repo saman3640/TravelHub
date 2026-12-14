@@ -1,22 +1,11 @@
 using BuildingBlocks.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Reservation.Application.Abstractions;
 using TravelHub.Reservation.Domain.Enums;
 using TravelHub.Reservation.Domain.Ids;
 using ReservationAggregate = TravelHub.Reservation.Domain.Aggregates.Reservation;
 
 namespace Reservation.Infrastructure.Persistence;
-
-public interface IReservationRepository
-{
-    Task AddAsync(ReservationAggregate reservation, CancellationToken cancellationToken);
-
-    /// <summary>Throws <c>reservation.not_found</c> when the reservation does not exist.</summary>
-    Task<ReservationAggregate> GetByIdAsync(ReservationId id, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<ReservationAggregate>> ListAllAsync(Guid? tenantId, string? status, CancellationToken cancellationToken);
-
-    Task SaveChangesAsync(CancellationToken cancellationToken);
-}
 
 public sealed class ReservationRepository(ReservationDbContext context) : IReservationRepository
 {

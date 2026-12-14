@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Wallet.Application.Abstractions;
 using Wallet.Infrastructure.Persistence;
 
 namespace Wallet.Infrastructure;

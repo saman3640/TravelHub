@@ -1,38 +1,11 @@
 using BuildingBlocks.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Organization.Application.Abstractions;
 using TravelHub.Organization.Domain.Aggregates;
 using TravelHub.Organization.Domain.Enums;
 using TravelHub.Organization.Domain.Ids;
 
 namespace Organization.Infrastructure.Persistence;
-
-public interface ITenantRepository
-{
-    Task AddAsync(Tenant tenant, CancellationToken cancellationToken);
-
-    /// <summary>Throws <c>tenant.not_found</c> when the tenant does not exist.</summary>
-    Task<Tenant> GetByIdAsync(TenantId id, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<Tenant>> ListAllAsync(TenantStatusFilter filter, CancellationToken cancellationToken);
-
-    Task<int> CountActiveAsync(GsaId gsaId, CancellationToken cancellationToken);
-
-    Task SaveChangesAsync(CancellationToken cancellationToken);
-}
-
-public sealed record TenantStatusFilter(Guid? GsaId, string? Status);
-
-public interface IGsaRepository
-{
-    Task AddAsync(Gsa gsa, CancellationToken cancellationToken);
-
-    /// <summary>Throws <c>gsa.not_found</c> when the GSA does not exist.</summary>
-    Task<Gsa> GetByIdAsync(GsaId id, CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<Gsa>> ListAllAsync(CancellationToken cancellationToken);
-
-    Task SaveChangesAsync(CancellationToken cancellationToken);
-}
 
 public sealed class TenantRepository(OrganizationDbContext context) : ITenantRepository
 {

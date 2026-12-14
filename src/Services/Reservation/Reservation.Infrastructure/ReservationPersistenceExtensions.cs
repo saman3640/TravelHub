@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Reservation.Application.Abstractions;
 using Reservation.Infrastructure.Persistence;
 
 namespace Reservation.Infrastructure;

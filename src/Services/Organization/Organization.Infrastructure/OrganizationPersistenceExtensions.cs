@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Organization.Application.Abstractions;
 using Organization.Infrastructure.Persistence;
 
 namespace Organization.Infrastructure;
