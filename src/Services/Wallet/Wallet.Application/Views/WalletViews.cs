@@ -1,4 +1,5 @@
 using TravelHub.Wallet.Domain.Entities;
+using PaymentAggregate = TravelHub.Wallet.Domain.Aggregates.Payment;
 using WalletAggregate = TravelHub.Wallet.Domain.Aggregates.Wallet;
 
 namespace Wallet.Application.Views;
@@ -41,4 +42,44 @@ public sealed record WalletView(
         wallet.Held.Amount,
         wallet.Total.Amount,
         wallet.Entries.Select(LedgerEntryView.From).ToList());
+}
+
+public sealed record PaymentAttemptView(
+    Guid Id,
+    int Number,
+    bool Succeeded,
+    string? Detail,
+    string? ProviderReference,
+    DateTimeOffset AttemptedAt)
+{
+    public static PaymentAttemptView From(PaymentAttempt attempt) => new(
+        attempt.Id.Value,
+        attempt.Number,
+        attempt.Succeeded,
+        attempt.Detail,
+        attempt.ProviderReference,
+        attempt.AttemptedAt);
+}
+
+public sealed record PaymentView(
+    Guid Id,
+    Guid TenantId,
+    decimal Amount,
+    string Currency,
+    string Provider,
+    string Status,
+    string? ProviderReference,
+    string? FailureReason,
+    IReadOnlyList<PaymentAttemptView> Attempts)
+{
+    public static PaymentView From(PaymentAggregate payment) => new(
+        payment.Id.Value,
+        payment.TenantId,
+        payment.Amount.Amount,
+        payment.Amount.Currency.Code,
+        payment.Provider.ToString(),
+        payment.Status.ToString(),
+        payment.ProviderReference,
+        payment.FailureReason,
+        payment.Attempts.Select(PaymentAttemptView.From).ToList());
 }

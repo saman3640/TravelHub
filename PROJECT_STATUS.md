@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 5
+آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 6
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 6 — Wallet & Payment (شروع نشده) |
-| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2، Phase 3، Phase 4، Phase 5 |
+| فاز جاری | Phase 7 — Network Communications (شروع نشده) |
+| فازهای کامل‌شده | Phase 0 تا Phase 6 |
 | تعداد سرویس‌های اجرایی | 4 (Identity، Organization، Reservation، Wallet) |
 | پروژه‌های Solution | 27 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 8 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (85 تست، 32 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (101 تست، 39 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,15 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 6)
+
+- Idempotency دیتابیسی (`idempotency_records` + Unique Index) برای Deposit، Transfer، Withdraw، Reversal و Payment.
+- `Wallet.ReceiveTransfer`، `Withdraw` و `ReverseDeposit` (برگشت با رکورد جدید، بدون حذف).
+- `Payment` جدا از Wallet با `PaymentAttempt` و `SimulatedPaymentProvider` (مبلغ `.99` رد می‌شود).
+- Migration `AddPaymentsAndIdempotency`: جداول `payments`، `payment_attempts`، `idempotency_records`.
+- ۱۴ تست جدید: ۷ واحد و ۷ یکپارچه.
+- [wallet-and-ledger.md](docs/learning/wallet-and-ledger.md)
 
 ## آنچه ساخته شده است (Phase 5)
 
@@ -97,6 +106,6 @@
 
 ## قدم بعدی
 
-Phase 6: Wallet و Payment. Ledger دوطرفه، Idempotency، Payment Simulator و Reversal. جزئیات: `planning/phase-06-wallet-payment.md`.
+Phase 7: gRPC، WebSocket، SignalR و SocketLab. جزئیات: `planning/phase-07-network-communications.md`.
 
-بدهی فنی Phase 5 در [planning/phase-05-identity-authorization.md](planning/phase-05-identity-authorization.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 6 در [planning/phase-06-wallet-payment.md](planning/phase-06-wallet-payment.md) بخش 8 ثبت شده است.

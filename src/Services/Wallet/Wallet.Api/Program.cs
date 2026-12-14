@@ -28,5 +28,6 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapWalletEndpoints();
+app.MapPaymentEndpoints();
 
 app.Run();

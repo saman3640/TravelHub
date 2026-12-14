@@ -53,7 +53,8 @@ public sealed class PostgresFixture : IAsyncLifetime
         walletOptions.UseWalletDatabase(ConnectionString);
         await using var wallet = new WalletDbContext(walletOptions.Options);
         await wallet.Database.MigrateAsync();
-        await wallet.Database.ExecuteSqlRawAsync("TRUNCATE TABLE wallet_ledger_entries, wallets CASCADE");
+        await wallet.Database.ExecuteSqlRawAsync(
+            "TRUNCATE TABLE payment_attempts, payments, idempotency_records, wallet_ledger_entries, wallets CASCADE");
 
         var reservationOptions = new DbContextOptionsBuilder<ReservationDbContext>();
         reservationOptions.UseReservationDatabase(ConnectionString);
@@ -125,4 +126,17 @@ public abstract class ApiTestBase
     }
 
     protected static JsonContent Json(object payload) => JsonContent.Create(payload);
+
+    /// <summary>A money request needs a key. Each call gets a fresh one unless a test reuses it.</summary>
+    protected static Task<HttpResponseMessage> PostWithKey(
+        HttpClient client,
+        string url,
+        object body,
+        string? idempotencyKey = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = Json(body) };
+        request.Headers.Add("Idempotency-Key", idempotencyKey ?? Guid.NewGuid().ToString("N"));
+
+        return client.SendAsync(request);
+    }
 }

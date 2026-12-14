@@ -15,3 +15,10 @@ public sealed record ListLedgerEntriesQuery(
     Guid WalletId,
     int Page = 1,
     int PageSize = Paging.DefaultPageSize) : IQuery<PagedResult<LedgerEntryView>>;
+
+public sealed record GetPaymentQuery(Guid PaymentId) : IQuery<PaymentView>;
+
+public sealed record ListPaymentsQuery(
+    Guid? TenantId = null,
+    int Page = 1,
+    int PageSize = Paging.DefaultPageSize) : IQuery<PagedResult<PaymentView>>;

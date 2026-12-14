@@ -46,6 +46,17 @@ public sealed class ReleaseFundsValidator : AbstractValidator<ReleaseFundsComman
     }
 }
 
+public sealed class WithdrawFundsValidator : AbstractValidator<WithdrawFundsCommand>
+{
+    public WithdrawFundsValidator()
+    {
+        RuleFor(command => command.WalletId).NotEmpty();
+        RuleFor(command => command.Amount).GreaterThan(0m);
+        RuleFor(command => command.Currency).NotEmpty().Length(3);
+        RuleFor(command => command.Reference).NotEmpty().MaximumLength(128);
+    }
+}
+
 public sealed class TransferFundsValidator : AbstractValidator<TransferFundsCommand>
 {
     public TransferFundsValidator()
@@ -58,5 +69,25 @@ public sealed class TransferFundsValidator : AbstractValidator<TransferFundsComm
         RuleFor(command => command.Amount).GreaterThan(0m);
         RuleFor(command => command.Currency).NotEmpty().Length(3);
         RuleFor(command => command.Reference).NotEmpty().MaximumLength(128);
+    }
+}
+
+public sealed class ReverseDepositValidator : AbstractValidator<ReverseDepositCommand>
+{
+    public ReverseDepositValidator()
+    {
+        RuleFor(command => command.WalletId).NotEmpty();
+        RuleFor(command => command.Reference).NotEmpty().MaximumLength(128);
+    }
+}
+
+public sealed class CreatePaymentValidator : AbstractValidator<CreatePaymentCommand>
+{
+    public CreatePaymentValidator()
+    {
+        RuleFor(command => command.TenantId).NotEmpty();
+        RuleFor(command => command.Amount).GreaterThan(0m);
+        RuleFor(command => command.Currency).NotEmpty().Length(3);
+        RuleFor(command => command.Provider).IsInEnum();
     }
 }

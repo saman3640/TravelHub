@@ -23,6 +23,10 @@ public static class Permissions
 
     public const string WalletOperate = "wallet.operate";
 
+    public const string PaymentRead = "payment.read";
+
+    public const string PaymentCreate = "payment.create";
+
     /// <summary>Used by tests and by the demo administrator only.</summary>
     public static readonly IReadOnlyList<string> All =
     [
@@ -34,5 +38,7 @@ public static class Permissions
         ReservationCreate,
         WalletRead,
         WalletOperate,
+        PaymentRead,
+        PaymentCreate,
     ];
 }

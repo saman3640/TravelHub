@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Wallet.Application.Abstractions;
+using Wallet.Infrastructure.Payments;
 using Wallet.Infrastructure.Persistence;
 
 namespace Wallet.Infrastructure;
@@ -18,11 +19,14 @@ public static class WalletPersistenceExtensions
 
         services.AddDbContext<WalletDbContext>(options => options.UseWalletDatabase(connectionString));
         services.AddScoped<IWalletRepository, WalletRepository>();
+        services.AddScoped<IPaymentRepository, PaymentRepository>();
+        services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
+        services.AddScoped<IPaymentProvider, SimulatedPaymentProvider>();
 
         return services;
     }
 
-    /// <summary>Service-specific migration history so the three services can share one database in tests.</summary>
+    /// <summary>Service-specific migration history so the services can share one database in tests.</summary>
     public static DbContextOptionsBuilder UseWalletDatabase(
         this DbContextOptionsBuilder builder,
         string connectionString) =>

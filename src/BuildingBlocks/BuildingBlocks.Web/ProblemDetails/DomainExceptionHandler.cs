@@ -69,6 +69,9 @@ public sealed class DomainExceptionHandler(
         _ when code.EndsWith(".already_exists", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
         _ when code.EndsWith(".code_duplicate", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
         _ when code.EndsWith(".invalid_transition", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
+        _ when code.EndsWith(".key_conflict", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
+        _ when code.EndsWith(".in_progress", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
+        _ when code.EndsWith(".already_reversed", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
         _ when code.EndsWith(".closed", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
         _ => StatusCodes.Status400BadRequest,
     };

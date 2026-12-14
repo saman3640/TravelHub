@@ -86,6 +86,18 @@
 | تست مجوز با TestAuthHandler | `docs/learning/hierarchical-authorization.md` | `tests/IntegrationTests/.../TestAuthentication.cs` | ⬜ |
 | ADR-010: سرویس توکن | `docs/decisions/ADR-010-token-service.md` | کل `Identity.Api` | ⬜ |
 
+## Phase 6 — Wallet & Payment
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Ledger دوطرفه و تعادل هر Reference | `docs/learning/wallet-and-ledger.md` | `Wallet.RecordPair`، تست `every_reference_balances` | ⬜ |
+| Balance در برابر Ledger | `docs/learning/wallet-and-ledger.md` | `Wallet.Entries` | ⬜ |
+| `decimal` در برابر `double` | `docs/learning/wallet-and-ledger.md` | `Money`، `numeric(18,2)` | ⬜ |
+| Idempotency با Unique Index | `docs/learning/wallet-and-ledger.md` | `EfIdempotencyStore`، `ux_idempotency_records_scope_key` | ⬜ |
+| Reversal با Compensating Entry | `docs/learning/wallet-and-ledger.md` | `Wallet.ReverseDeposit` | ⬜ |
+| Payment و Provider | `docs/learning/wallet-and-ledger.md` | `Payment`، `SimulatedPaymentProvider` | ⬜ |
+| انتقال دوطرفه در یک Transaction | `docs/learning/wallet-and-ledger.md` | `TransferFundsHandler` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
@@ -93,7 +105,6 @@
 | 3 | EF Core، Migration، Index، Concurrency، PostgreSQL |
 | 4 | Clean Architecture، CQRS، Mediator، Pipeline Behavior |
 | 5 | OAuth 2.0، OpenID Connect، JWT، Policy، Multi-tenancy، IDOR |
-| 6 | Ledger دوطرفه، decimal، Idempotency، Reversal، Concurrency مالی |
 | 7 | REST در برابر gRPC، Protobuf، Streaming، WebSocket، SignalR، TCP Framing |
 | 8 | RabbitMQ، Exchange، Queue، Retry، DLQ، Outbox، Inbox |
 | 9 | Saga، State Machine، Compensation، Eventual Consistency |

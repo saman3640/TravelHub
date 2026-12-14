@@ -27,18 +27,27 @@ public sealed class CreateWalletHandler(IWalletRepository repository, TimeProvid
     }
 }
 
-public sealed class DepositFundsHandler(IWalletRepository repository, TimeProvider clock)
-    : IRequestHandler<DepositFundsCommand, WalletView>
+public sealed class DepositFundsHandler(
+    IWalletRepository repository,
+    IIdempotencyStore idempotency,
+    TimeProvider clock) : IRequestHandler<DepositFundsCommand, WalletView>
 {
-    public async Task<WalletView> HandleAsync(DepositFundsCommand request, CancellationToken cancellationToken)
-    {
-        var wallet = await repository.GetByIdAsync(new WalletId(request.WalletId), cancellationToken);
+    public Task<WalletView> HandleAsync(DepositFundsCommand request, CancellationToken cancellationToken) =>
+        IdempotentOperation.WalletAsync(
+            idempotency,
+            $"wallet:{request.WalletId}",
+            request.IdempotencyKey,
+            IdempotentOperation.Fingerprint("deposit", request.WalletId, request.Amount, request.Currency, request.Reference),
+            async () =>
+            {
+                var wallet = await repository.GetByIdAsync(new WalletId(request.WalletId), cancellationToken);
 
-        wallet.Deposit(Money.Of(request.Amount, Currency.From(request.Currency)), request.Reference, clock);
-        await repository.SaveChangesAsync(cancellationToken);
+                wallet.Deposit(Money.Of(request.Amount, Currency.From(request.Currency)), request.Reference, clock);
+                await repository.SaveChangesAsync(cancellationToken);
 
-        return WalletView.From(wallet);
-    }
+                return WalletView.From(wallet);
+            },
+            cancellationToken);
 }
 
 public sealed class HoldFundsHandler(IWalletRepository repository, TimeProvider clock)
@@ -69,23 +78,87 @@ public sealed class ReleaseFundsHandler(IWalletRepository repository, TimeProvid
     }
 }
 
-public sealed class TransferFundsHandler(IWalletRepository repository, TimeProvider clock)
-    : IRequestHandler<TransferFundsCommand, WalletView>
+public sealed class WithdrawFundsHandler(
+    IWalletRepository repository,
+    IIdempotencyStore idempotency,
+    TimeProvider clock) : IRequestHandler<WithdrawFundsCommand, WalletView>
 {
-    public async Task<WalletView> HandleAsync(TransferFundsCommand request, CancellationToken cancellationToken)
-    {
-        var wallet = await repository.GetByIdAsync(new WalletId(request.WalletId), cancellationToken);
+    public Task<WalletView> HandleAsync(WithdrawFundsCommand request, CancellationToken cancellationToken) =>
+        IdempotentOperation.WalletAsync(
+            idempotency,
+            $"wallet:{request.WalletId}",
+            request.IdempotencyKey,
+            IdempotentOperation.Fingerprint("withdraw", request.WalletId, request.Amount, request.Currency, request.Reference),
+            async () =>
+            {
+                var wallet = await repository.GetByIdAsync(new WalletId(request.WalletId), cancellationToken);
 
-        wallet.TransferTo(
-            new WalletId(request.DestinationWalletId),
-            Money.Of(request.Amount, Currency.From(request.Currency)),
-            request.Reference,
-            clock);
+                wallet.Withdraw(Money.Of(request.Amount, Currency.From(request.Currency)), request.Reference, clock);
+                await repository.SaveChangesAsync(cancellationToken);
 
-        await repository.SaveChangesAsync(cancellationToken);
+                return WalletView.From(wallet);
+            },
+            cancellationToken);
+}
 
-        return WalletView.From(wallet);
-    }
+public sealed class TransferFundsHandler(
+    IWalletRepository repository,
+    IIdempotencyStore idempotency,
+    TimeProvider clock) : IRequestHandler<TransferFundsCommand, WalletView>
+{
+    public Task<WalletView> HandleAsync(TransferFundsCommand request, CancellationToken cancellationToken) =>
+        IdempotentOperation.WalletAsync(
+            idempotency,
+            $"wallet:{request.WalletId}",
+            request.IdempotencyKey,
+            IdempotentOperation.Fingerprint(
+                "transfer",
+                request.WalletId,
+                request.DestinationWalletId,
+                request.Amount,
+                request.Currency,
+                request.Reference),
+            async () =>
+            {
+                var source = await repository.GetByIdAsync(new WalletId(request.WalletId), cancellationToken);
+                var destination = await repository.GetByIdAsync(
+                    new WalletId(request.DestinationWalletId),
+                    cancellationToken);
+
+                var amount = Money.Of(request.Amount, Currency.From(request.Currency));
+
+                // Both sides are in one DbContext, so one SaveChanges commits both.
+                source.TransferTo(destination.Id, amount, request.Reference, clock);
+                destination.ReceiveTransfer(amount, request.Reference, clock);
+
+                await repository.SaveChangesAsync(cancellationToken);
+
+                return WalletView.From(source);
+            },
+            cancellationToken);
+}
+
+public sealed class ReverseDepositHandler(
+    IWalletRepository repository,
+    IIdempotencyStore idempotency,
+    TimeProvider clock) : IRequestHandler<ReverseDepositCommand, WalletView>
+{
+    public Task<WalletView> HandleAsync(ReverseDepositCommand request, CancellationToken cancellationToken) =>
+        IdempotentOperation.WalletAsync(
+            idempotency,
+            $"wallet:{request.WalletId}",
+            request.IdempotencyKey,
+            IdempotentOperation.Fingerprint("reverse", request.WalletId, request.Reference),
+            async () =>
+            {
+                var wallet = await repository.GetByIdAsync(new WalletId(request.WalletId), cancellationToken);
+
+                wallet.ReverseDeposit(request.Reference, clock);
+                await repository.SaveChangesAsync(cancellationToken);
+
+                return WalletView.From(wallet);
+            },
+            cancellationToken);
 }
 
 public sealed class GetWalletHandler(IWalletRepository repository) : IRequestHandler<GetWalletQuery, WalletView>

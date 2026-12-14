@@ -143,6 +143,74 @@ public sealed class Wallet : AggregateRoot<WalletId>
             new FundsTransferred(Id, destinationWalletId, amount, businessReference, clock.GetUtcNow()));
     }
 
+    /// <summary>
+    /// The other half of a transfer. It is a separate call so the caller can decide the
+    /// transaction boundary; the Wallet service calls both sides in one SaveChanges.
+    /// </summary>
+    public void ReceiveTransfer(Money amount, string? reference, TimeProvider clock)
+    {
+        EnsurePositive(amount);
+        var businessReference = NormalizeReference(reference);
+
+        Available = Available.Add(amount);
+        RecordPair(WalletAccount.External, WalletAccount.Available, amount, businessReference, clock);
+        RaiseDomainEvent(new FundsReceived(Id, amount, businessReference, clock.GetUtcNow()));
+    }
+
+    /// <summary>Money leaves the platform, for example a payout to a bank account.</summary>
+    public void Withdraw(Money amount, string? reference, TimeProvider clock)
+    {
+        EnsurePositive(amount);
+        EnsureAvailable(amount);
+        var businessReference = NormalizeReference(reference);
+
+        Available = Available.Subtract(amount);
+        RecordPair(WalletAccount.Available, WalletAccount.External, amount, businessReference, clock);
+        RaiseDomainEvent(new FundsWithdrawn(Id, amount, businessReference, clock.GetUtcNow()));
+    }
+
+    /// <summary>
+    /// Undoes one deposit with a new pair of entries. Nothing is deleted: the ledger
+    /// keeps both the original and the reversal, so an auditor can follow the story.
+    /// </summary>
+    public void ReverseDeposit(string? reference, TimeProvider clock)
+    {
+        var originalReference = NormalizeReference(reference);
+        var reversalReference = "reversal:" + originalReference;
+
+        // A deposit debits External and credits Available, so its amount is the
+        // debit line on the external account.
+        var deposited = _entries
+            .Where(entry => entry.Reference == originalReference
+                && entry.Account == WalletAccount.External
+                && entry.Type == LedgerEntryType.Debit)
+            .ToList();
+
+        if (deposited.Count == 0)
+        {
+            throw DomainException.Create(
+                "wallet.reference_not_found",
+                $"No deposit with reference '{originalReference}' exists in this wallet.");
+        }
+
+        if (_entries.Any(entry => entry.Reference == reversalReference))
+        {
+            throw DomainException.Create(
+                "wallet.already_reversed",
+                $"The deposit '{originalReference}' was already reversed.");
+        }
+
+        var amount = deposited.Aggregate(Money.Zero(Currency), (total, entry) => total.Add(entry.Amount));
+
+        // The money may already be spent or held; then a reversal would create a
+        // negative balance and must fail.
+        EnsureAvailable(amount);
+
+        Available = Available.Subtract(amount);
+        RecordPair(WalletAccount.Available, WalletAccount.External, amount, reversalReference, clock);
+        RaiseDomainEvent(new DepositReversed(Id, amount, originalReference, clock.GetUtcNow()));
+    }
+
     private void RecordPair(
         WalletAccount debitAccount,
         WalletAccount creditAccount,

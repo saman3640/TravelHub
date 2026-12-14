@@ -270,9 +270,10 @@ public sealed class WalletApiTests : ApiTestBase, IClassFixture<PostgresFixture>
     {
         var walletId = await CreateWallet();
 
-        var response = await Client.PostAsync(
+        var response = await PostWithKey(
+            Client,
             $"/api/wallets/{walletId}/deposits",
-            Json(new { amount = 150m, currency = "USD", reference = "deposit:1" }));
+            new { amount = 150m, currency = "USD", reference = "deposit:1" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -285,9 +286,10 @@ public sealed class WalletApiTests : ApiTestBase, IClassFixture<PostgresFixture>
     public async Task Given_a_wallet_with_less_money_When_more_is_held_Then_it_returns_400_with_insufficient_funds()
     {
         var walletId = await CreateWallet();
-        await Client.PostAsync(
+        await PostWithKey(
+            Client,
             $"/api/wallets/{walletId}/deposits",
-            Json(new { amount = 10m, currency = "USD", reference = "deposit:2" }));
+            new { amount = 10m, currency = "USD", reference = "deposit:2" });
 
         var response = await Client.PostAsync(
             $"/api/wallets/{walletId}/holds",
@@ -303,9 +305,10 @@ public sealed class WalletApiTests : ApiTestBase, IClassFixture<PostgresFixture>
     {
         var walletId = await CreateWallet();
 
-        var response = await Client.PostAsync(
+        var response = await PostWithKey(
+            Client,
             $"/api/wallets/{walletId}/deposits",
-            Json(new { amount = 5m, currency = "EUR", reference = "deposit:3" }));
+            new { amount = 5m, currency = "EUR", reference = "deposit:3" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var body = await ReadJson(response);
@@ -316,19 +319,22 @@ public sealed class WalletApiTests : ApiTestBase, IClassFixture<PostgresFixture>
     public async Task Given_a_wallet_with_100_When_40_is_transferred_Then_available_is_60()
     {
         var walletId = await CreateWallet();
-        await Client.PostAsync(
+        var destinationWalletId = await CreateWallet();
+        await PostWithKey(
+            Client,
             $"/api/wallets/{walletId}/deposits",
-            Json(new { amount = 100m, currency = "USD", reference = "deposit:4" }));
+            new { amount = 100m, currency = "USD", reference = "deposit:4" });
 
-        var response = await Client.PostAsync(
+        var response = await PostWithKey(
+            Client,
             $"/api/wallets/{walletId}/transfers",
-            Json(new
+            new
             {
-                destinationWalletId = Guid.NewGuid(),
+                destinationWalletId,
                 amount = 40m,
                 currency = "USD",
                 reference = "transfer:4",
-            }));
+            });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await ReadJson(response);

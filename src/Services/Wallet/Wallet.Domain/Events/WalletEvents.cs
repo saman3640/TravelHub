@@ -29,12 +29,30 @@ public sealed record HoldReleased(
     DateTimeOffset OccurredOn) : DomainEvent(OccurredOn);
 
 /// <summary>
-/// Money left this wallet. The receiving wallet is credited in Phase 6 (payment) and
-/// Phase 8 (messaging): one aggregate is one transaction boundary.
+/// Money left this wallet. The receiving wallet is credited by ReceiveTransfer in the
+/// same transaction; a cross-service transfer needs the outbox in Phase 8.
 /// </summary>
 public sealed record FundsTransferred(
     WalletId WalletId,
     WalletId DestinationWalletId,
     Money Amount,
     string Reference,
+    DateTimeOffset OccurredOn) : DomainEvent(OccurredOn);
+
+public sealed record FundsReceived(
+    WalletId WalletId,
+    Money Amount,
+    string Reference,
+    DateTimeOffset OccurredOn) : DomainEvent(OccurredOn);
+
+public sealed record FundsWithdrawn(
+    WalletId WalletId,
+    Money Amount,
+    string Reference,
+    DateTimeOffset OccurredOn) : DomainEvent(OccurredOn);
+
+public sealed record DepositReversed(
+    WalletId WalletId,
+    Money Amount,
+    string OriginalReference,
     DateTimeOffset OccurredOn) : DomainEvent(OccurredOn);

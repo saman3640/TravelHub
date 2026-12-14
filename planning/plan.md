@@ -32,8 +32,8 @@
 | 3 | Persistence | EF Core + PostgreSQL + Migration | ✅ کامل |
 | 4 | Clean Architecture & CQRS | لایه‌بندی نهایی، Command/Query | ✅ کامل |
 | 5 | Identity & Authorization | JWT، Claim، Policy، Tenant Isolation | ✅ کامل |
-| 6 | Wallet & Payment | Ledger، Idempotency، Payment Simulator | ⬜ بعدی |
-| 7 | Network Communications | gRPC، WebSocket، SignalR، SocketLab | ⬜ |
+| 6 | Wallet & Payment | Ledger، Idempotency، Payment Simulator | ✅ کامل |
+| 7 | Network Communications | gRPC، WebSocket، SignalR، SocketLab | ⬜ بعدی |
 | 8 | Messaging | RabbitMQ، MassTransit، Outbox/Inbox | ⬜ |
 | 9 | Saga | Reservation State Machine + Compensation | ⬜ |
 | 10 | Gateway & Discovery | YARP، Consul | ⬜ |
@@ -108,4 +108,6 @@ Phase 0 تا Phase 5 کامل شدند.
 - گزارش Phase 4: [phase-04-clean-architecture-cqrs.md](phase-04-clean-architecture-cqrs.md)
 - گزارش Phase 5: [phase-05-identity-authorization.md](phase-05-identity-authorization.md)
 
-Build سبز (0 Warning) و 85 تست سبز (32 تست روی PostgreSQL واقعی). قدم بعدی: **Phase 6 — Wallet & Payment**. جزئیات در [phase-06-wallet-payment.md](phase-06-wallet-payment.md).
+Build سبز (0 Warning) و 101 تست سبز (39 تست روی PostgreSQL واقعی). قدم بعدی: **Phase 7 — Network Communications**. جزئیات در [phase-07-network-communications.md](phase-07-network-communications.md).
+
+- گزارش Phase 6: [phase-06-wallet-payment.md](phase-06-wallet-payment.md)
