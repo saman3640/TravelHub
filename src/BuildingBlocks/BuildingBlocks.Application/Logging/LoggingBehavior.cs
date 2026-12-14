@@ -20,7 +20,7 @@ public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior
 
     public async Task<TResponse> HandleAsync(
         TRequest request,
-        Func<Task<TResponse>> next,
+        Func<Task<TResponse>> nextHandler,
         CancellationToken cancellationToken)
     {
         var requestName = typeof(TRequest).Name;
@@ -28,7 +28,7 @@ public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior
 
         try
         {
-            return await next();
+            return await nextHandler();
         }
         finally
         {

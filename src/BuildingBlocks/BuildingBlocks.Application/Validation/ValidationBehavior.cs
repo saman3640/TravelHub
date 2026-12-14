@@ -13,12 +13,12 @@ public sealed class ValidationBehavior<TRequest, TResponse>(
 {
     public async Task<TResponse> HandleAsync(
         TRequest request,
-        Func<Task<TResponse>> next,
+        Func<Task<TResponse>> nextHandler,
         CancellationToken cancellationToken)
     {
         if (!validators.Any())
         {
-            return await next();
+            return await nextHandler();
         }
 
         var context = new ValidationContext<TRequest>(request);
@@ -33,7 +33,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>(
 
         if (failures.Count == 0)
         {
-            return await next();
+            return await nextHandler();
         }
 
         var errors = failures

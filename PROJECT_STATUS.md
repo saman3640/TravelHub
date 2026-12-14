@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 4
+آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 5
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 5 — Identity & Authorization (شروع نشده) |
-| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2، Phase 3، Phase 4 |
-| تعداد سرویس‌های اجرایی | 3 (Organization، Reservation، Wallet) |
-| پروژه‌های Solution | 24 (6 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 3 Api، 7 تست) |
+| فاز جاری | Phase 6 — Wallet & Payment (شروع نشده) |
+| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2، Phase 3، Phase 4، Phase 5 |
+| تعداد سرویس‌های اجرایی | 4 (Identity، Organization، Reservation، Wallet) |
+| پروژه‌های Solution | 27 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 8 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (63 تست، 18 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (85 تست، 32 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,15 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 5)
+
+- `BuildingBlocks.Security`: صدور و بررسی JWT، ۸ Permission، Policy، `TenantScope` و `TenantIsolationFilter`.
+- `Identity.Api`: سه Grant (`password`، `refresh_token` با Rotation، `client_credentials`) و `GET /identity/me`.
+- رمز عبور با PBKDF2-SHA256؛ Secret با مقایسه‌ی زمان‌ثابت.
+- سه API با Policy و Scope از توکن؛ `EnsureTenant` در همه‌ی Handlerهای رزرو.
+- ۲۲ تست جدید: ۸ واحد امنیت، ۸ مجوز/IDOR، ۶ سرویس توکن.
+- [ADR-010](docs/decisions/ADR-010-token-service.md): JWT به‌جای OpenIddict کامل؛ ADR-005 جایگزین شد.
 
 ## آنچه ساخته شده است (Phase 4)
 
@@ -68,9 +77,7 @@
 
 | مورد | فاز |
 | --- | --- |
-| Identity و Authorization | Phase 5 |
-| Clean Architecture نهایی و CQRS | Phase 4 |
-| Identity و Authorization | Phase 5 |
+| Idempotency و Payment | Phase 6 |
 | Idempotency و Payment | Phase 6 |
 | gRPC، WebSocket، SignalR، SocketLab | Phase 7 |
 | RabbitMQ، Saga، Outbox/Inbox | Phase 8–9 |
@@ -90,6 +97,6 @@
 
 ## قدم بعدی
 
-Phase 5: Identity با OpenIddict، Policyها و Tenant Isolation. جزئیات: `planning/phase-05-identity-authorization.md`.
+Phase 6: Wallet و Payment. Ledger دوطرفه، Idempotency، Payment Simulator و Reversal. جزئیات: `planning/phase-06-wallet-payment.md`.
 
-بدهی فنی Phase 4 در [planning/phase-04-clean-architecture-cqrs.md](planning/phase-04-clean-architecture-cqrs.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 5 در [planning/phase-05-identity-authorization.md](planning/phase-05-identity-authorization.md) بخش 8 ثبت شده است.

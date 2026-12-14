@@ -31,8 +31,8 @@
 | 2 | ASP.NET Core & REST API | Organization / Reservation / Wallet API | ✅ کامل |
 | 3 | Persistence | EF Core + PostgreSQL + Migration | ✅ کامل |
 | 4 | Clean Architecture & CQRS | لایه‌بندی نهایی، Command/Query | ✅ کامل |
-| 5 | Identity & Authorization | OpenIddict، Claim، Policy، Tenant Isolation | ⬜ بعدی |
-| 6 | Wallet & Payment | Ledger، Idempotency، Payment Simulator | ⬜ |
+| 5 | Identity & Authorization | JWT، Claim، Policy، Tenant Isolation | ✅ کامل |
+| 6 | Wallet & Payment | Ledger، Idempotency، Payment Simulator | ⬜ بعدی |
 | 7 | Network Communications | gRPC، WebSocket، SignalR، SocketLab | ⬜ |
 | 8 | Messaging | RabbitMQ، MassTransit، Outbox/Inbox | ⬜ |
 | 9 | Saga | Reservation State Machine + Compensation | ⬜ |
@@ -99,12 +99,13 @@ Phase 0 ──► Phase 1 ──► Phase 4 (لایه‌بندی) ──► Phas
 
 ## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-14)
 
-Phase 0 تا Phase 4 کامل شدند.
+Phase 0 تا Phase 5 کامل شدند.
 
 - گزارش Phase 0: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md)
 - گزارش Phase 1: [phase-01-domain-modeling.md](phase-01-domain-modeling.md)
 - گزارش Phase 2: [phase-02-aspnet-rest-api.md](phase-02-aspnet-rest-api.md)
 - گزارش Phase 3: [phase-03-persistence.md](phase-03-persistence.md)
 - گزارش Phase 4: [phase-04-clean-architecture-cqrs.md](phase-04-clean-architecture-cqrs.md)
+- گزارش Phase 5: [phase-05-identity-authorization.md](phase-05-identity-authorization.md)
 
-Build سبز (0 Warning) و 63 تست سبز (18 تست روی PostgreSQL واقعی). قدم بعدی: **Phase 5 — Identity & Authorization**. جزئیات در [phase-05-identity-authorization.md](phase-05-identity-authorization.md).
+Build سبز (0 Warning) و 85 تست سبز (32 تست روی PostgreSQL واقعی). قدم بعدی: **Phase 6 — Wallet & Payment**. جزئیات در [phase-06-wallet-payment.md](phase-06-wallet-payment.md).

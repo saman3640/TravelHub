@@ -63,6 +63,7 @@ public sealed class DomainExceptionHandler(
     {
         null => StatusCodes.Status400BadRequest,
         _ when code.EndsWith(".not_found", StringComparison.Ordinal) => StatusCodes.Status404NotFound,
+        _ when code.EndsWith(".forbidden", StringComparison.Ordinal) => StatusCodes.Status403Forbidden,
         _ when code.EndsWith(".already_inactive", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
         _ when code.EndsWith(".email_duplicate", StringComparison.Ordinal) => StatusCodes.Status409Conflict,
         _ when code.EndsWith(".already_exists", StringComparison.Ordinal) => StatusCodes.Status409Conflict,

@@ -72,6 +72,20 @@
 | Mediator داخلی به‌جای MediatR | `docs/decisions/ADR-009-in-process-mediator.md` | `Messaging/Sender.cs` | ⬜ |
 | Architecture Test | `docs/learning/clean-architecture.md` | `tests/UnitTests/Architecture.UnitTests` | ⬜ |
 
+## Phase 5 — Identity & Authorization
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| OAuth 2.0 و Grantها | `docs/learning/oauth2-openid-connect.md` | `Identity.Api/Endpoints/IdentityEndpoints.cs` | ⬜ |
+| Refresh Token Rotation | `docs/learning/oauth2-openid-connect.md` | `Identity.Api/Tokens/RefreshTokenStore.cs` | ⬜ |
+| JWT، Claim و امضا | `docs/learning/oauth2-openid-connect.md` | `BuildingBlocks.Security/JwtAccessTokenIssuer.cs` | ⬜ |
+| Policy-based Authorization | `docs/learning/hierarchical-authorization.md` | `SecurityServiceCollectionExtensions.cs` | ⬜ |
+| Permission سلسله‌مراتبی | `docs/learning/hierarchical-authorization.md` | `BuildingBlocks.Security/Permissions.cs` | ⬜ |
+| Tenant Isolation و IDOR | `docs/learning/multi-tenancy.md` | `TenantScope.cs`، `TenantIsolationFilter.cs` | ⬜ |
+| رمز عبور با PBKDF2 | `docs/learning/oauth2-openid-connect.md` | `Identity.Api/Authentication/PasswordHasher.cs` | ⬜ |
+| تست مجوز با TestAuthHandler | `docs/learning/hierarchical-authorization.md` | `tests/IntegrationTests/.../TestAuthentication.cs` | ⬜ |
+| ADR-010: سرویس توکن | `docs/decisions/ADR-010-token-service.md` | کل `Identity.Api` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
