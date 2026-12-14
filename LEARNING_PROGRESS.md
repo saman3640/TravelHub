@@ -59,6 +59,19 @@
 | Lost Update و تست واقعی آن | `docs/learning/database-transactions.md` | `WalletConcurrencyTests` | ⬜ |
 | Repository Async و CancellationToken | `docs/learning/entity-framework-core.md` | `Persistence/*Repository.cs` | ⬜ |
 
+## Phase 4 — Clean Architecture & CQRS
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| مرز لایه‌ها و جهت وابستگی | `docs/learning/clean-architecture.md` | `Organization.Application` و `Organization.Infrastructure` | ⬜ |
+| Interface در Application، پیاده‌سازی در Infrastructure | `docs/learning/clean-architecture.md` | `Application/Abstractions/ITenantRepository.cs` | ⬜ |
+| Command و Query | `docs/learning/cqrs-mediator.md` | `Organization.Application/Commands` و `Queries` | ⬜ |
+| Handler و Pipeline Behavior | `docs/learning/cqrs-mediator.md` | `BuildingBlocks.Application/Messaging/Sender.cs` | ⬜ |
+| Validation Behavior و FluentValidation | `docs/learning/cqrs-mediator.md` | `Validation/ValidationBehavior.cs` | ⬜ |
+| Logging Behavior | `docs/learning/cqrs-mediator.md` | `Logging/LoggingBehavior.cs` | ⬜ |
+| Mediator داخلی به‌جای MediatR | `docs/decisions/ADR-009-in-process-mediator.md` | `Messaging/Sender.cs` | ⬜ |
+| Architecture Test | `docs/learning/clean-architecture.md` | `tests/UnitTests/Architecture.UnitTests` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |

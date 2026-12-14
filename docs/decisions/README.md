@@ -18,6 +18,7 @@
 | [ADR-006](ADR-006-caching.md) | Cache: Redis با Cache Aside | پذیرفته |
 | [ADR-007](ADR-007-observability.md) | مشاهده‌پذیری: OpenTelemetry + Prometheus/Grafana + ELK | پذیرفته |
 | [ADR-008](ADR-008-shared-kernel-money.md) | `Money` و `Currency` به‌عنوان Shared Kernel | پذیرفته |
+| [ADR-009](ADR-009-in-process-mediator.md) | Mediator داخلی به‌جای MediatR | پذیرفته |
 
 ## وضعیت‌های ممکن
 

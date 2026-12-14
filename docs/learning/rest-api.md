@@ -72,10 +72,10 @@ GET    /api/wallets/{id}/entries          Ledger
 
 | لایه | نمونه | مسئول |
 | --- | --- | --- |
-| شکل داده | خالی نبودن نام، طول رشته، ایمیل | `ValidationFilter<T>` در `BuildingBlocks.Web/Validation` |
+| شکل داده | خالی نبودن نام، طول رشته، ایمیل | `ValidationBehavior` + FluentValidation در لایه Application |
 | قاعده کسب‌وکار | «Tenant فعال را نمی‌شود Suspend کرد مگر Active باشد» | دامنه |
 
-`ValidationFilter` با `System.ComponentModel.DataAnnotations` کار می‌کند و قبل از صدا زدن Endpoint اجرا می‌شود. اگر خطا باشد، `400` با `code=validation.failed` و دیکشنری `errors` برمی‌گرداند. کد: `Validation/ValidationFilter.cs`.
+از Phase 4، Validation در Application است: `ValidationBehavior` همه‌ی `IValidator<TRequest>` را قبل از Handler اجرا می‌کند و در صورت خطا `ValidationException` می‌دهد. `ValidationExceptionHandler` در `BuildingBlocks.Web` آن را به `400` با `code=validation.failed` و دیکشنری `errors` تبدیل می‌کند.
 
 ## 5. Pagination
 

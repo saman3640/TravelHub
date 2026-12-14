@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 3
+آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 4
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 4 — Clean Architecture & CQRS (شروع نشده) |
-| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2، Phase 3 |
+| فاز جاری | Phase 5 — Identity & Authorization (شروع نشده) |
+| فازهای کامل‌شده | Phase 0، Phase 1، Phase 2، Phase 3، Phase 4 |
 | تعداد سرویس‌های اجرایی | 3 (Organization، Reservation، Wallet) |
-| پروژه‌های Solution | 20 (5 BuildingBlocks، 3 Domain، 3 Infrastructure، 3 Api، 6 تست) |
+| پروژه‌های Solution | 24 (6 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 3 Api، 7 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (57 تست، 18 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (63 تست، 18 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,14 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 4)
+
+- `BuildingBlocks.Application`: Mediator داخلی، `ValidationBehavior`، `LoggingBehavior`، `PagedResult` و `Paging`.
+- سه پروژه Application با Command، Query، Handler، Validator و View؛ Interface Repository در Application است.
+- Api فقط `ISender` را صدا می‌زند؛ پاسخ‌ها View هستند.
+- ۶ Architecture Test برای مرز لایه‌ها.
+- [ADR-009](docs/decisions/ADR-009-in-process-mediator.md): Mediator داخلی به‌جای MediatR.
 
 ## آنچه ساخته شده است (Phase 3)
 
@@ -60,7 +68,7 @@
 
 | مورد | فاز |
 | --- | --- |
-| لایه Application و CQRS | Phase 4 |
+| Identity و Authorization | Phase 5 |
 | Clean Architecture نهایی و CQRS | Phase 4 |
 | Identity و Authorization | Phase 5 |
 | Idempotency و Payment | Phase 6 |
@@ -82,6 +90,6 @@
 
 ## قدم بعدی
 
-Phase 4: لایه Application، Command و Query، Validation Behavior و Architecture Test. جزئیات: `planning/phase-04-clean-architecture-cqrs.md`.
+Phase 5: Identity با OpenIddict، Policyها و Tenant Isolation. جزئیات: `planning/phase-05-identity-authorization.md`.
 
-بدهی فنی Phase 3 در [planning/phase-03-persistence.md](planning/phase-03-persistence.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 4 در [planning/phase-04-clean-architecture-cqrs.md](planning/phase-04-clean-architecture-cqrs.md) بخش 8 ثبت شده است.
