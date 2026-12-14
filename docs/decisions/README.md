@@ -14,11 +14,12 @@
 | [ADR-002](ADR-002-database-ownership.md) | مالکیت داده: Database per Service | پذیرفته |
 | [ADR-003](ADR-003-rest-vs-grpc.md) | REST یا gRPC: کجا کدام | پذیرفته |
 | [ADR-004](ADR-004-messaging.md) | پیام‌رسانی: RabbitMQ + MassTransit، و تصمیم Licensing | پذیرفته |
-| [ADR-005](ADR-005-authentication.md) | احراز هویت: OpenIddict | پذیرفته |
+| [ADR-005](ADR-005-authentication.md) | احراز هویت: OpenIddict | جایگزین‌شده با ADR-010 |
 | [ADR-006](ADR-006-caching.md) | Cache: Redis با Cache Aside | پذیرفته |
 | [ADR-007](ADR-007-observability.md) | مشاهده‌پذیری: OpenTelemetry + Prometheus/Grafana + ELK | پذیرفته |
 | [ADR-008](ADR-008-shared-kernel-money.md) | `Money` و `Currency` به‌عنوان Shared Kernel | پذیرفته |
 | [ADR-009](ADR-009-in-process-mediator.md) | Mediator داخلی به‌جای MediatR | پذیرفته |
+| [ADR-010](ADR-010-token-service.md) | سرویس توکن: JWT + Identity.Api به‌جای OpenIddict کامل | پذیرفته |
 
 ## وضعیت‌های ممکن
 
