@@ -19,8 +19,8 @@ public sealed record CreateReservationRequest(
     [property: Required, StringLength(256), EmailAddress] string CustomerEmail,
     [property: Required, MinLength(1)] IReadOnlyList<ReservationItemRequest> Items)
 {
-    public CreateReservationCommand ToCommand() => new(
-        TenantId,
+    public CreateReservationCommand ToCommand(Guid tenantId) => new(
+        tenantId,
         Code,
         CustomerEmail,
         Items.Select(item => new ReservationItemInput(
@@ -33,12 +33,15 @@ public sealed record CreateReservationRequest(
 
 public sealed record ConfirmReservationRequest([property: Required, StringLength(64)] string ProviderReference)
 {
-    public ConfirmReservationCommand ToCommand(Guid reservationId) => new(reservationId, ProviderReference);
+    public ConfirmReservationCommand ToCommand(Guid reservationId, Guid? tenantId) =>
+        new(reservationId, ProviderReference, tenantId);
 }
 
 public sealed record ReservationReasonRequest([property: Required, StringLength(512)] string Reason)
 {
-    public CancelReservationCommand ToCancelCommand(Guid reservationId) => new(reservationId, Reason);
+    public CancelReservationCommand ToCancelCommand(Guid reservationId, Guid? tenantId) =>
+        new(reservationId, Reason, tenantId);
 
-    public FailReservationCommand ToFailCommand(Guid reservationId) => new(reservationId, Reason);
+    public FailReservationCommand ToFailCommand(Guid reservationId, Guid? tenantId) =>
+        new(reservationId, Reason, tenantId);
 }

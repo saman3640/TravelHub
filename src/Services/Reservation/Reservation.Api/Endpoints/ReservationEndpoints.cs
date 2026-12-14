@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Reservation.Api.Contracts;
 using Reservation.Application.Commands;
@@ -8,13 +10,21 @@ using Reservation.Application.Views;
 
 namespace Reservation.Api.Endpoints;
 
+/// <summary>
+/// A permission guards who may call. The tenant scope keeps a tenant user inside its
+/// own data. A platform operator passes a tenant in the query or sees all.
+/// </summary>
 public static class ReservationEndpoints
 {
     public static IEndpointRouteBuilder MapReservationEndpoints(this IEndpointRouteBuilder app)
     {
-        var reservations = app.MapGroup("/api/reservations").WithTags("Reservations");
+        var reservations = app.MapGroup("/api/reservations")
+            .WithTags("Reservations")
+            .RequireAuthorization(Permissions.ReservationRead);
 
-        reservations.MapPost("/", Create).WithName("CreateReservation");
+        reservations.MapPost("/", Create)
+            .RequireAuthorization(Permissions.ReservationCreate)
+            .WithName("CreateReservation");
         reservations.MapGet("/", List).WithName("ListReservations");
         reservations.MapGet("/{reservationId:guid}", Get).WithName("GetReservation");
         reservations.MapPost("/{reservationId:guid}/confirm", Confirm).WithName("ConfirmReservation");
@@ -26,49 +36,68 @@ public static class ReservationEndpoints
 
     private static async Task<Created<ReservationView>> Create(
         CreateReservationRequest request,
+        ClaimsPrincipal user,
         ISender sender,
         CancellationToken cancellationToken)
     {
-        var view = await sender.SendAsync(request.ToCommand(), cancellationToken);
+        // A tenant user may create only inside its own tenant. A platform operator
+        // keeps the tenant from the body.
+        var tenantId = user.Resolve(request.TenantId)
+            ?? throw new InvalidOperationException("A reservation needs a tenant.");
+
+        var view = await sender.SendAsync(request.ToCommand(tenantId), cancellationToken);
 
         return TypedResults.Created($"/api/reservations/{view.Id}", view);
     }
 
     private static async Task<Ok<PagedResult<ReservationView>>> List(
+        ClaimsPrincipal user,
+        Guid? tenantId,
+        string? status,
         ISender sender,
-        Guid? tenantId = null,
-        string? status = null,
         int page = 1,
         int pageSize = Paging.DefaultPageSize,
         CancellationToken cancellationToken = default) =>
         TypedResults.Ok(await sender.SendAsync(
-            new ListReservationsQuery(tenantId, status, page, pageSize),
+            new ListReservationsQuery(user.Resolve(tenantId), status, page, pageSize),
             cancellationToken));
 
     private static async Task<Ok<ReservationView>> Get(
         Guid reservationId,
+        ClaimsPrincipal user,
         ISender sender,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(await sender.SendAsync(new GetReservationQuery(reservationId), cancellationToken));
+        TypedResults.Ok(await sender.SendAsync(
+            new GetReservationQuery(reservationId, user.Resolve(null)),
+            cancellationToken));
 
     private static async Task<Ok<ReservationView>> Confirm(
         Guid reservationId,
         ConfirmReservationRequest request,
+        ClaimsPrincipal user,
         ISender sender,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(await sender.SendAsync(request.ToCommand(reservationId), cancellationToken));
+        TypedResults.Ok(await sender.SendAsync(
+            request.ToCommand(reservationId, user.Resolve(null)),
+            cancellationToken));
 
     private static async Task<Ok<ReservationView>> Cancel(
         Guid reservationId,
         ReservationReasonRequest request,
+        ClaimsPrincipal user,
         ISender sender,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(await sender.SendAsync(request.ToCancelCommand(reservationId), cancellationToken));
+        TypedResults.Ok(await sender.SendAsync(
+            request.ToCancelCommand(reservationId, user.Resolve(null)),
+            cancellationToken));
 
     private static async Task<Ok<ReservationView>> Fail(
         Guid reservationId,
         ReservationReasonRequest request,
+        ClaimsPrincipal user,
         ISender sender,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(await sender.SendAsync(request.ToFailCommand(reservationId), cancellationToken));
+        TypedResults.Ok(await sender.SendAsync(
+            request.ToFailCommand(reservationId, user.Resolve(null)),
+            cancellationToken));
 }

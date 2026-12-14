@@ -1,5 +1,6 @@
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Wallet.Api.Contracts;
 using Wallet.Application.Queries;
@@ -11,16 +12,29 @@ public static class WalletEndpoints
 {
     public static IEndpointRouteBuilder MapWalletEndpoints(this IEndpointRouteBuilder app)
     {
-        var wallets = app.MapGroup("/api/wallets").WithTags("Wallets");
+        var wallets = app.MapGroup("/api/wallets")
+            .WithTags("Wallets")
+            .RequireAuthorization(Permissions.WalletRead);
 
-        wallets.MapPost("/", Create).WithName("CreateWallet");
+        wallets.MapPost("/", Create)
+            .RequireAuthorization(Permissions.WalletOperate)
+            .WithName("CreateWallet");
         wallets.MapGet("/", List).WithName("ListWallets");
         wallets.MapGet("/{walletId:guid}", Get).WithName("GetWallet");
         wallets.MapGet("/{walletId:guid}/entries", ListEntries).WithName("ListWalletEntries");
-        wallets.MapPost("/{walletId:guid}/deposits", Deposit).WithName("DepositFunds");
-        wallets.MapPost("/{walletId:guid}/holds", Hold).WithName("HoldFunds");
-        wallets.MapPost("/{walletId:guid}/holds/release", ReleaseHold).WithName("ReleaseHeldFunds");
-        wallets.MapPost("/{walletId:guid}/transfers", Transfer).WithName("TransferFunds");
+
+        wallets.MapPost("/{walletId:guid}/deposits", Deposit)
+            .RequireAuthorization(Permissions.WalletOperate)
+            .WithName("DepositFunds");
+        wallets.MapPost("/{walletId:guid}/holds", Hold)
+            .RequireAuthorization(Permissions.WalletOperate)
+            .WithName("HoldFunds");
+        wallets.MapPost("/{walletId:guid}/holds/release", ReleaseHold)
+            .RequireAuthorization(Permissions.WalletOperate)
+            .WithName("ReleaseHeldFunds");
+        wallets.MapPost("/{walletId:guid}/transfers", Transfer)
+            .RequireAuthorization(Permissions.WalletOperate)
+            .WithName("TransferFunds");
 
         return app;
     }

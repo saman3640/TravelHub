@@ -22,6 +22,8 @@
     <ProjectReference Include="..\..\..\src\Services\Organization\Organization.Api\Organization.Api.csproj" />
     <ProjectReference Include="..\..\..\src\Services\Reservation\Reservation.Api\Reservation.Api.csproj" />
     <ProjectReference Include="..\..\..\src\Services\Wallet\Wallet.Api\Wallet.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Services\Identity\Identity.Api\Identity.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\BuildingBlocks.Security\BuildingBlocks.Security.csproj" />
   </ItemGroup>
 
 </Project>

@@ -2,7 +2,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Organization.Api;
 using Organization.Infrastructure;
 using Reservation.Api;
@@ -89,20 +91,29 @@ public sealed class PostgresFactAttribute : FactAttribute
 
 public sealed class OrganizationApiFactory(string connectionString) : WebApplicationFactory<OrganizationApiEntryPoint>
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
         builder.UseSetting("ConnectionStrings:Organization", connectionString);
+        builder.ConfigureTestServices(services => services.UseTestAuthentication());
+    }
 }
 
 public sealed class ReservationApiFactory(string connectionString) : WebApplicationFactory<ReservationApiEntryPoint>
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
         builder.UseSetting("ConnectionStrings:Reservation", connectionString);
+        builder.ConfigureTestServices(services => services.UseTestAuthentication());
+    }
 }
 
 public sealed class WalletApiFactory(string connectionString) : WebApplicationFactory<WalletApiEntryPoint>
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
         builder.UseSetting("ConnectionStrings:Wallet", connectionString);
+        builder.ConfigureTestServices(services => services.UseTestAuthentication());
+    }
 }
 
 public abstract class ApiTestBase

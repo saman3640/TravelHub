@@ -1,5 +1,6 @@
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Domain.Exceptions;
 using BuildingBlocks.Domain.ValueObjects;
 using Reservation.Application.Abstractions;
 using Reservation.Application.Commands;
@@ -44,6 +45,7 @@ public sealed class ConfirmReservationHandler(IReservationRepository repository,
             new ReservationId(request.ReservationId),
             cancellationToken);
 
+        reservation.EnsureTenant(request.TenantId);
         reservation.MarkConfirmed(request.ProviderReference, clock);
         await repository.SaveChangesAsync(cancellationToken);
 
@@ -60,6 +62,7 @@ public sealed class CancelReservationHandler(IReservationRepository repository, 
             new ReservationId(request.ReservationId),
             cancellationToken);
 
+        reservation.EnsureTenant(request.TenantId);
         reservation.Cancel(request.Reason, clock);
         await repository.SaveChangesAsync(cancellationToken);
 
@@ -76,6 +79,7 @@ public sealed class FailReservationHandler(IReservationRepository repository, Ti
             new ReservationId(request.ReservationId),
             cancellationToken);
 
+        reservation.EnsureTenant(request.TenantId);
         reservation.MarkFailed(request.Reason, clock);
         await repository.SaveChangesAsync(cancellationToken);
 
@@ -86,10 +90,14 @@ public sealed class FailReservationHandler(IReservationRepository repository, Ti
 public sealed class GetReservationHandler(IReservationRepository repository)
     : IRequestHandler<GetReservationQuery, ReservationView>
 {
-    public async Task<ReservationView> HandleAsync(GetReservationQuery request, CancellationToken cancellationToken) =>
-        ReservationView.From(await repository.GetByIdAsync(
+    public async Task<ReservationView> HandleAsync(GetReservationQuery request, CancellationToken cancellationToken)
+    {
+        var reservation = await repository.GetByIdAsync(
             new ReservationId(request.ReservationId),
-            cancellationToken));
+            cancellationToken);
+
+        return ReservationView.From(reservation.EnsureTenant(request.TenantId));
+    }
 }
 
 public sealed class ListReservationsHandler(IReservationRepository repository)
@@ -101,6 +109,30 @@ public sealed class ListReservationsHandler(IReservationRepository repository)
     {
         var reservations = await repository.ListAllAsync(request.TenantId, request.Status, cancellationToken);
 
-        return Paging.From(reservations.Select(ReservationView.From), request.Page, request.PageSize);
+        // The repository filter is not a security boundary on its own; keep the
+        // tenant condition here as the second line of defence.
+        return Paging.From(
+            reservations
+                .Where(reservation => request.TenantId is null || reservation.TenantId == request.TenantId)
+                .Select(ReservationView.From),
+            request.Page,
+            request.PageSize);
+    }
+}
+
+internal static class ReservationTenantGuard
+{
+    /// <summary>
+    /// A caller outside the tenant sees the same answer as an unknown id: 404.
+    /// The check runs before any state change.
+    /// </summary>
+    public static ReservationAggregate EnsureTenant(this ReservationAggregate reservation, Guid? tenantId)
+    {
+        if (tenantId is { } scope && reservation.TenantId != scope)
+        {
+            throw DomainException.Create("reservation.not_found", "The reservation was not found.");
+        }
+
+        return reservation;
     }
 }

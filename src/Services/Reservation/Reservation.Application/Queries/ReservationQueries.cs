@@ -4,7 +4,9 @@ using Reservation.Application.Views;
 
 namespace Reservation.Application.Queries;
 
-public sealed record GetReservationQuery(Guid ReservationId) : IQuery<ReservationView>;
+public sealed record GetReservationQuery(
+    Guid ReservationId,
+    Guid? TenantId = null) : IQuery<ReservationView>;
 
 public sealed record ListReservationsQuery(
     Guid? TenantId = null,

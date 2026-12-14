@@ -1,3 +1,4 @@
+using BuildingBlocks.Security;
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
 using Scalar.AspNetCore;
@@ -15,12 +16,15 @@ builder.Services.AddExceptionHandler<ConcurrencyExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddWalletPersistence(builder.Configuration);
 builder.Services.AddWalletApplication();
+builder.Services.AddTravelHubSecurity(builder.Configuration);
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapWalletEndpoints();

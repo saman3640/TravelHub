@@ -1,5 +1,6 @@
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Organization.Api.Contracts;
 using Organization.Application.Commands;
@@ -16,8 +17,14 @@ public static class OrganizationEndpoints
 {
     public static IEndpointRouteBuilder MapOrganizationEndpoints(this IEndpointRouteBuilder app)
     {
-        var gsas = app.MapGroup("/api/gsas").WithTags("GSAs");
-        var tenants = app.MapGroup("/api/tenants").WithTags("Tenants");
+        // GSA and platform management stay with the platform operator.
+        var gsas = app.MapGroup("/api/gsas")
+            .WithTags("GSAs")
+            .RequireAuthorization(Permissions.PlatformManageGsas);
+
+        var tenants = app.MapGroup("/api/tenants")
+            .WithTags("Tenants")
+            .RequireAuthorization();
 
         gsas.MapPost("/", CreateGsa).WithName("CreateGsa");
         gsas.MapGet("/", ListGsas).WithName("ListGsas");
@@ -26,12 +33,37 @@ public static class OrganizationEndpoints
         gsas.MapGet("/{gsaId:guid}/tenants", ListTenantsOfGsa).WithName("ListTenantsOfGsa");
         gsas.MapPost("/{gsaId:guid}/tenants", CreateTenant).WithName("CreateTenant");
 
-        tenants.MapGet("/", ListTenants).WithName("ListTenants");
-        tenants.MapGet("/{tenantId:guid}", GetTenant).WithName("GetTenant");
-        tenants.MapPost("/{tenantId:guid}/activate", ActivateTenant).WithName("ActivateTenant");
-        tenants.MapPost("/{tenantId:guid}/suspend", SuspendTenant).WithName("SuspendTenant");
-        tenants.MapPost("/{tenantId:guid}/reactivate", ReactivateTenant).WithName("ReactivateTenant");
-        tenants.MapPost("/{tenantId:guid}/users", AddUser).WithName("AddTenantUser");
+        // The list is a platform view: it is not limited to one tenant.
+        tenants.MapGet("/", ListTenants)
+            .RequireAuthorization(Permissions.PlatformManageGsas)
+            .WithName("ListTenants");
+
+        // A route with {tenantId} also gets the isolation filter: a token for tenant A
+        // cannot read tenant B, whatever the URL says.
+        tenants.MapGet("/{tenantId:guid}", GetTenant)
+            .RequireAuthorization(Permissions.TenantRead)
+            .AddEndpointFilter<TenantIsolationFilter>()
+            .WithName("GetTenant");
+
+        tenants.MapPost("/{tenantId:guid}/activate", ActivateTenant)
+            .RequireAuthorization(Permissions.PlatformManageGsas)
+            .AddEndpointFilter<TenantIsolationFilter>()
+            .WithName("ActivateTenant");
+
+        tenants.MapPost("/{tenantId:guid}/suspend", SuspendTenant)
+            .RequireAuthorization(Permissions.PlatformManageGsas)
+            .AddEndpointFilter<TenantIsolationFilter>()
+            .WithName("SuspendTenant");
+
+        tenants.MapPost("/{tenantId:guid}/reactivate", ReactivateTenant)
+            .RequireAuthorization(Permissions.PlatformManageGsas)
+            .AddEndpointFilter<TenantIsolationFilter>()
+            .WithName("ReactivateTenant");
+
+        tenants.MapPost("/{tenantId:guid}/users", AddUser)
+            .RequireAuthorization(Permissions.TenantManageUsers)
+            .AddEndpointFilter<TenantIsolationFilter>()
+            .WithName("AddTenantUser");
 
         return app;
     }
