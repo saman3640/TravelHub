@@ -1,42 +1,22 @@
 using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Organization.Api;
-using Reservation.Api;
-using Wallet.Api;
 
 namespace TravelHub.Api.IntegrationTests;
 
-/// <summary>
-/// Starts each API in memory with its test server. No port, no database.
-/// The factory is shared per test class because the stores hold state.
-/// </summary>
-public sealed class OrganizationApiFactory : WebApplicationFactory<OrganizationApiEntryPoint>;
+// Each API starts in memory with the test server and talks to the PostgreSQL container
+// from PostgresFixture. No port is opened; the database is real.
 
-public sealed class ReservationApiFactory : WebApplicationFactory<ReservationApiEntryPoint>;
-
-public sealed class WalletApiFactory : WebApplicationFactory<WalletApiEntryPoint>;
-
-public abstract class ApiTestBase
+public sealed class OrganizationApiTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
 {
-    protected static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private readonly OrganizationApiFactory _factory;
 
-    protected static async Task<JsonElement> ReadJson(HttpResponseMessage response)
-    {
-        var body = await response.Content.ReadAsStringAsync();
-        return JsonDocument.Parse(body).RootElement.Clone();
-    }
+    public OrganizationApiTests(PostgresFixture postgres) =>
+        _factory = new OrganizationApiFactory(postgres.ConnectionString);
 
-    protected static JsonContent Json(object payload) => JsonContent.Create(payload);
-}
+    private HttpClient Client => _factory.CreateClient();
 
-public sealed class OrganizationApiTests(OrganizationApiFactory factory)
-    : ApiTestBase, IClassFixture<OrganizationApiFactory>
-{
-    private HttpClient Client => factory.CreateClient();
+    public void Dispose() => _factory.Dispose();
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_valid_input_When_a_gsa_is_created_Then_it_returns_201_with_a_location()
     {
         var response = await Client.PostAsync(
@@ -51,7 +31,7 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
         Assert.True(body.GetProperty("isActive").GetBoolean());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_an_empty_name_When_a_gsa_is_created_Then_validation_returns_400_with_a_code()
     {
         var response = await Client.PostAsync(
@@ -65,7 +45,7 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
         Assert.True(body.GetProperty("errors").TryGetProperty("Name", out _));
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_tenant_in_pending_When_it_is_activated_Then_the_status_is_active()
     {
         var gsaId = await CreateGsa("GSA-IR-10");
@@ -78,7 +58,7 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
         Assert.Equal("Active", body.GetProperty("status").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_an_activated_tenant_When_it_is_activated_again_Then_it_returns_409_with_the_domain_code()
     {
         var gsaId = await CreateGsa("GSA-IR-11");
@@ -92,7 +72,7 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
         Assert.Equal("tenant.invalid_transition", body.GetProperty("code").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_an_unknown_tenant_When_it_is_read_Then_it_returns_404_with_the_domain_code()
     {
         var response = await Client.GetAsync($"/api/tenants/{Guid.NewGuid()}");
@@ -102,7 +82,7 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
         Assert.Equal("tenant.not_found", body.GetProperty("code").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_tenant_with_one_active_tenant_When_the_gsa_is_deactivated_Then_it_returns_400()
     {
         var gsaId = await CreateGsa("GSA-IR-12");
@@ -116,7 +96,7 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
         Assert.Equal("gsa.has_active_tenants", body.GetProperty("code").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_client_correlation_id_When_a_request_is_made_Then_the_same_id_comes_back()
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/tenants");
@@ -128,7 +108,7 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
         Assert.Equal("abc-123", response.Headers.GetValues("X-Correlation-Id").Single());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_two_tenants_When_they_are_listed_with_paging_Then_the_page_holds_the_expected_metadata()
     {
         var gsaId = await CreateGsa("GSA-IR-13");
@@ -171,12 +151,18 @@ public sealed class OrganizationApiTests(OrganizationApiFactory factory)
     }
 }
 
-public sealed class ReservationApiTests(ReservationApiFactory factory)
-    : ApiTestBase, IClassFixture<ReservationApiFactory>
+public sealed class ReservationApiTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
 {
-    private HttpClient Client => factory.CreateClient();
+    private readonly ReservationApiFactory _factory;
 
-    [Fact]
+    public ReservationApiTests(PostgresFixture postgres) =>
+        _factory = new ReservationApiFactory(postgres.ConnectionString);
+
+    private HttpClient Client => _factory.CreateClient();
+
+    public void Dispose() => _factory.Dispose();
+
+    [PostgresFact]
     public async Task Given_two_items_When_a_reservation_is_requested_Then_the_domain_sums_the_total()
     {
         var response = await Client.PostAsync("/api/reservations", Json(new
@@ -198,7 +184,7 @@ public sealed class ReservationApiTests(ReservationApiFactory factory)
         Assert.Equal("USD", body.GetProperty("currency").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_an_item_with_a_bad_date_range_When_the_reservation_is_requested_Then_it_returns_400()
     {
         var response = await Client.PostAsync("/api/reservations", Json(new
@@ -217,7 +203,7 @@ public sealed class ReservationApiTests(ReservationApiFactory factory)
         Assert.Equal("date_range.invalid", body.GetProperty("code").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_pending_reservation_When_it_is_cancelled_Then_it_returns_200_and_a_reason()
     {
         var reservationId = await CreateReservation("RES-1003");
@@ -232,7 +218,7 @@ public sealed class ReservationApiTests(ReservationApiFactory factory)
         Assert.Equal("Customer changed plans", body.GetProperty("failureReason").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_cancelled_reservation_When_it_is_confirmed_Then_it_returns_409()
     {
         var reservationId = await CreateReservation("RES-1004");
@@ -267,12 +253,18 @@ public sealed class ReservationApiTests(ReservationApiFactory factory)
     }
 }
 
-public sealed class WalletApiTests(WalletApiFactory factory)
-    : ApiTestBase, IClassFixture<WalletApiFactory>
+public sealed class WalletApiTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
 {
-    private HttpClient Client => factory.CreateClient();
+    private readonly WalletApiFactory _factory;
 
-    [Fact]
+    public WalletApiTests(PostgresFixture postgres) =>
+        _factory = new WalletApiFactory(postgres.ConnectionString);
+
+    private HttpClient Client => _factory.CreateClient();
+
+    public void Dispose() => _factory.Dispose();
+
+    [PostgresFact]
     public async Task Given_a_new_wallet_When_money_is_deposited_Then_available_grows_and_the_ledger_is_balanced()
     {
         var walletId = await CreateWallet();
@@ -288,7 +280,7 @@ public sealed class WalletApiTests(WalletApiFactory factory)
         Assert.Equal(2, body.GetProperty("entries").GetArrayLength());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_wallet_with_less_money_When_more_is_held_Then_it_returns_400_with_insufficient_funds()
     {
         var walletId = await CreateWallet();
@@ -305,7 +297,7 @@ public sealed class WalletApiTests(WalletApiFactory factory)
         Assert.Equal("wallet.insufficient_funds", body.GetProperty("code").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_wallet_in_usd_When_a_deposit_uses_eur_Then_it_returns_400_with_currency_mismatch()
     {
         var walletId = await CreateWallet();
@@ -319,7 +311,7 @@ public sealed class WalletApiTests(WalletApiFactory factory)
         Assert.Equal("wallet.currency_mismatch", body.GetProperty("code").GetString());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_a_wallet_with_100_When_40_is_transferred_Then_available_is_60()
     {
         var walletId = await CreateWallet();
@@ -343,7 +335,7 @@ public sealed class WalletApiTests(WalletApiFactory factory)
         Assert.Equal(60m, body.GetProperty("total").GetDecimal());
     }
 
-    [Fact]
+    [PostgresFact]
     public async Task Given_an_unknown_wallet_When_it_is_read_Then_it_returns_404()
     {
         var response = await Client.GetAsync($"/api/wallets/{Guid.NewGuid()}");
