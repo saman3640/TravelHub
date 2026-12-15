@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using BuildingBlocks.Observability;
 using BuildingBlocks.Caching;
 using BuildingBlocks.Security;
@@ -28,6 +29,13 @@ builder.Services.AddOpenApi();
 builder.Services.AddGrpc();
 
 var app = builder.Build();
+
+// Apply EF Core migrations once when the container starts (Compose sets Database:MigrateOnStartup=true).
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<OrganizationDbContext>().Database.MigrateAsync();
+}
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();

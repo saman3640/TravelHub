@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using BuildingBlocks.Observability;
 using BuildingBlocks.Messaging;
 using BuildingBlocks.Security;
@@ -30,6 +31,13 @@ builder.Services.AddGrpc();
 builder.Services.AddTravelHubMessaging(builder.Configuration, _ => { });
 
 var app = builder.Build();
+
+// Apply EF Core migrations once when the container starts (Compose sets Database:MigrateOnStartup=true).
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<WalletDbContext>().Database.MigrateAsync();
+}
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();

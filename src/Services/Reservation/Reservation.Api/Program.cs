@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using BuildingBlocks.Observability;
 using BuildingBlocks.Messaging;
 using BuildingBlocks.Security;
@@ -43,6 +44,13 @@ builder.Services.AddTravelHubMessaging(builder.Configuration, bus =>
 });
 
 var app = builder.Build();
+
+// Apply EF Core migrations once when the container starts (Compose sets Database:MigrateOnStartup=true).
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ReservationDbContext>().Database.MigrateAsync();
+}
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
