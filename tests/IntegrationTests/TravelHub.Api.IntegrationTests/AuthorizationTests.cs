@@ -10,7 +10,8 @@ namespace TravelHub.Api.IntegrationTests;
 /// The security tests. Each one names the attacker: anonymous, under-privileged, or a
 /// user of another tenant who changes the id in the URL (IDOR).
 /// </summary>
-public sealed class ReservationAuthorizationTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
+[Collection(PostgresTestGroup.Name)]
+public sealed class ReservationAuthorizationTests : ApiTestBase, IDisposable
 {
     private readonly ReservationApiFactory _factory;
 
@@ -126,7 +127,8 @@ public sealed class ReservationAuthorizationTests : ApiTestBase, IClassFixture<P
     };
 }
 
-public sealed class OrganizationAuthorizationTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
+[Collection(PostgresTestGroup.Name)]
+public sealed class OrganizationAuthorizationTests : ApiTestBase, IDisposable
 {
     private readonly OrganizationApiFactory _factory;
 

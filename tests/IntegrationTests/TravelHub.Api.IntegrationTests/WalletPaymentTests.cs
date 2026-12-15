@@ -8,7 +8,8 @@ namespace TravelHub.Api.IntegrationTests;
 /// transfer must credit the other side, a reversal must stay visible in the ledger, and
 /// a declined payment must not touch a wallet.
 /// </summary>
-public sealed class WalletPaymentTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
+[Collection(PostgresTestGroup.Name)]
+public sealed class WalletPaymentTests : ApiTestBase, IDisposable
 {
     private readonly WalletApiFactory _factory;
 

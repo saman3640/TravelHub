@@ -10,7 +10,8 @@ namespace TravelHub.Api.IntegrationTests;
 /// Real PostgreSQL, real transactions. Two users change one wallet at the same time;
 /// the xmin check must reject the second write instead of losing an update.
 /// </summary>
-public sealed class WalletConcurrencyTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
+[Collection(PostgresTestGroup.Name)]
+public sealed class WalletConcurrencyTests(PostgresFixture postgres)
 {
     private WalletDbContext NewContext()
     {

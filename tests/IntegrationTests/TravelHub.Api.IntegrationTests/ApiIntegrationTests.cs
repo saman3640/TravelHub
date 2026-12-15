@@ -5,7 +5,8 @@ namespace TravelHub.Api.IntegrationTests;
 // Each API starts in memory with the test server and talks to the PostgreSQL container
 // from PostgresFixture. No port is opened; the database is real.
 
-public sealed class OrganizationApiTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
+[Collection(PostgresTestGroup.Name)]
+public sealed class OrganizationApiTests : ApiTestBase, IDisposable
 {
     private readonly OrganizationApiFactory _factory;
 
@@ -151,7 +152,8 @@ public sealed class OrganizationApiTests : ApiTestBase, IClassFixture<PostgresFi
     }
 }
 
-public sealed class ReservationApiTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
+[Collection(PostgresTestGroup.Name)]
+public sealed class ReservationApiTests : ApiTestBase, IDisposable
 {
     private readonly ReservationApiFactory _factory;
 
@@ -254,7 +256,8 @@ public sealed class ReservationApiTests : ApiTestBase, IClassFixture<PostgresFix
     }
 }
 
-public sealed class WalletApiTests : ApiTestBase, IClassFixture<PostgresFixture>, IDisposable
+[Collection(PostgresTestGroup.Name)]
+public sealed class WalletApiTests : ApiTestBase, IDisposable
 {
     private readonly WalletApiFactory _factory;
 
