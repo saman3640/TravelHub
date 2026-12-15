@@ -54,13 +54,13 @@ public sealed class PostgresFixture : IAsyncLifetime
         await using var wallet = new WalletDbContext(walletOptions.Options);
         await wallet.Database.MigrateAsync();
         await wallet.Database.ExecuteSqlRawAsync(
-            "TRUNCATE TABLE payment_attempts, payments, idempotency_records, wallet_ledger_entries, wallets CASCADE");
+            "TRUNCATE TABLE outbox_messages, payment_attempts, payments, idempotency_records, wallet_ledger_entries, wallets CASCADE");
 
         var reservationOptions = new DbContextOptionsBuilder<ReservationDbContext>();
         reservationOptions.UseReservationDatabase(ConnectionString);
         await using var reservation = new ReservationDbContext(reservationOptions.Options);
         await reservation.Database.MigrateAsync();
-        await reservation.Database.ExecuteSqlRawAsync("TRUNCATE TABLE reservation_items, reservations CASCADE");
+        await reservation.Database.ExecuteSqlRawAsync("TRUNCATE TABLE inbox_messages, reservation_items, reservations CASCADE");
     }
 
     public async Task DisposeAsync()
@@ -104,6 +104,7 @@ public sealed class ReservationApiFactory(string connectionString) : WebApplicat
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Reservation", connectionString);
+        builder.UseSetting("Messaging:Transport", "InMemory");
         builder.ConfigureTestServices(services => services.UseTestAuthentication());
     }
 }
@@ -113,6 +114,7 @@ public sealed class WalletApiFactory(string connectionString) : WebApplicationFa
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Wallet", connectionString);
+        builder.UseSetting("Messaging:Transport", "InMemory");
         builder.ConfigureTestServices(services => services.UseTestAuthentication());
     }
 }
