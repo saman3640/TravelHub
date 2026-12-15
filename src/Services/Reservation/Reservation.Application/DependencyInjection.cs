@@ -23,6 +23,9 @@ public static class DependencyInjection
         // Replaced by the API with a real transport. A test host keeps this one.
         services.AddScoped<IReservationNotifier, NoOpReservationNotifier>();
 
+        // Replaced by Infrastructure when Search:Enabled is true.
+        services.AddScoped<IReservationSearchIndex, NullReservationSearchIndex>();
+
         return services;
     }
 }
