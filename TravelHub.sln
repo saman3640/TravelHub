@@ -79,6 +79,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SocketLab", "src\Labs\Socke
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SocketLab.UnitTests", "tests\UnitTests\SocketLab.UnitTests\SocketLab.UnitTests.csproj", "{0A288B23-410F-4179-A9A2-EAC14EF75942}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildingBlocks.Messaging", "src\BuildingBlocks\BuildingBlocks.Messaging\BuildingBlocks.Messaging.csproj", "{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -449,6 +451,18 @@ Global
 		{0A288B23-410F-4179-A9A2-EAC14EF75942}.Release|x64.Build.0 = Release|Any CPU
 		{0A288B23-410F-4179-A9A2-EAC14EF75942}.Release|x86.ActiveCfg = Release|Any CPU
 		{0A288B23-410F-4179-A9A2-EAC14EF75942}.Release|x86.Build.0 = Release|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Debug|x64.Build.0 = Debug|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Debug|x86.Build.0 = Debug|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Release|x64.ActiveCfg = Release|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Release|x64.Build.0 = Release|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Release|x86.ActiveCfg = Release|Any CPU
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -489,5 +503,6 @@ Global
 		{287E3DF6-DD6F-B28C-AAFD-72E9493F2BD1} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{296CD57C-0B14-405B-BACE-97C4803BE7D9} = {287E3DF6-DD6F-B28C-AAFD-72E9493F2BD1}
 		{0A288B23-410F-4179-A9A2-EAC14EF75942} = {394A81D9-3C45-9818-BB26-23F2B85056FF}
+		{521238AF-7C7A-4E6A-BC24-A2CD4F6373A0} = {90298CBA-BD6F-3A0A-69D5-97CAD7B05E7E}
 	EndGlobalSection
 EndGlobal
