@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 9
+آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 10
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 10 — Gateway & Discovery (شروع نشده) |
-| فازهای کامل‌شده | Phase 0 تا Phase 9 |
-| تعداد سرویس‌های اجرایی | 4 (Identity، Organization، Reservation، Wallet) |
+| فاز جاری | Phase 11 — Cache, Storage & Search (شروع نشده) |
+| فازهای کامل‌شده | Phase 0 تا Phase 10 |
+| سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) |
 | پروژه‌های Solution | 30 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (121 تست، 49 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (127 تست، 49 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,15 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 10)
+
+- `TravelHub.Gateway` با YARP 2.3.0: مسیرها و Clusterها از `ConsulProxyConfigProvider` با Change Token و RoundRobin.
+- Rate Limiting با سه سیاست `fixed`، `sliding` و `concurrency` (پاسخ `429`).
+- `BuildingBlocks.ServiceDiscovery`: ثبت و حذف سرویس در Consul با HTTP API و Health Check روی `/health`.
+- `/health` و بخش `Consul` در چهار API؛ سرویس `consul` در `docker-compose.yml`.
+- ۶ تست جدید Gateway (Routing، Load Balancing، حذف Instance ناسالم، `429`، ثبت/حذف Consul).
+- [yarp-api-gateway.md](docs/learning/yarp-api-gateway.md)، [consul-service-discovery.md](docs/learning/consul-service-discovery.md)
 
 ## آنچه ساخته شده است (Phase 9)
 
@@ -114,8 +123,7 @@
 
 | مورد | فاز |
 | --- | --- |
-| YARP، Consul، Redis، MinIO، Elasticsearch | Phase 10–11 |
-| YARP، Consul، Redis، MinIO، Elasticsearch | Phase 10–11 |
+| Redis، MinIO، Elasticsearch | Phase 11 |
 | Observability | Phase 12 |
 | Docker Compose و Kubernetes | Phase 13–14 |
 | CI/CD و پایان پروژه | Phase 15، 17 |
@@ -131,6 +139,6 @@
 
 ## قدم بعدی
 
-Phase 10: Gateway با YARP و Discovery با Consul. جزئیات: `planning/phase-10-gateway-discovery.md`.
+Phase 11: Redis، MinIO و Elasticsearch. جزئیات: `planning/phase-11-cache-storage-search.md`.
 
-بدهی فنی Phase 9 در [planning/phase-09-saga.md](planning/phase-09-saga.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 10 در [planning/phase-10-gateway-discovery.md](planning/phase-10-gateway-discovery.md) بخش 8 ثبت شده است.

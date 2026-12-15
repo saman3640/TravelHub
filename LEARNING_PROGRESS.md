@@ -137,6 +137,18 @@
 | سناریوی خطای Provider | `docs/scenarios/distributed-transaction-failure.md` | `ReservationSagaTests` | ⬜ |
 | تست Saga با Test Harness | `docs/learning/saga-pattern.md` | `tests/UnitTests/Reservation.Saga.UnitTests` | ⬜ |
 
+## Phase 10 — Gateway & Service Discovery
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Route، Cluster و Destination در YARP | `docs/learning/yarp-api-gateway.md` | `TravelHub.Gateway/ConsulProxyConfigProvider.cs` | ⬜ |
+| پیکربندی پویا و Change Token | `docs/learning/yarp-api-gateway.md` | `ConsulProxyConfigProvider.RefreshAsync` | ⬜ |
+| Load Balancing و Health Check | `docs/learning/yarp-api-gateway.md` | `ClusterConfig` در `ConsulProxyConfigProvider` | ⬜ |
+| Rate Limiting (Fixed، Sliding، Concurrency) | `docs/learning/yarp-api-gateway.md` | `Program.cs` (Gateway) | ⬜ |
+| ثبت سرویس در Consul | `docs/learning/consul-service-discovery.md` | `BuildingBlocks.ServiceDiscovery/ConsulServiceRegistration.cs` | ⬜ |
+| کشف سرویس سالم از Consul | `docs/learning/consul-service-discovery.md` | `ConsulProxyConfigProvider.ResolveFromConsulAsync` | ⬜ |
+| Health Check و Deregister | `docs/learning/consul-service-discovery.md` | `/health` در چهار API و `StopAsync` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
