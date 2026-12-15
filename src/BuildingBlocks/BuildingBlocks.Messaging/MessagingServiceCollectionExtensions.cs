@@ -32,6 +32,9 @@ public static class MessagingServiceCollectionExtensions
         {
             configureConsumers(bus);
 
+            // Saga timeouts need a scheduler. On RabbitMQ this uses the delayed exchange.
+            bus.AddDelayedMessageScheduler();
+
             if (string.Equals(transport, "InMemory", StringComparison.OrdinalIgnoreCase))
             {
                 bus.UsingInMemory((context, cfg) =>
@@ -43,6 +46,7 @@ public static class MessagingServiceCollectionExtensions
                         TimeSpan.FromSeconds(5),
                         TimeSpan.FromMilliseconds(200)));
 
+                    cfg.UseDelayedMessageScheduler();
                     cfg.UseConsumeFilter(typeof(InboxFilter<>), context);
                     cfg.ConfigureEndpoints(context);
                 });
@@ -70,6 +74,7 @@ public static class MessagingServiceCollectionExtensions
                     TimeSpan.FromSeconds(5),
                     TimeSpan.FromMilliseconds(200)));
 
+                cfg.UseDelayedMessageScheduler();
                 cfg.UseConsumeFilter(typeof(InboxFilter<>), context);
                 cfg.ConfigureEndpoints(context);
             });
