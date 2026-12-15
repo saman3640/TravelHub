@@ -1,4 +1,5 @@
 using BuildingBlocks.Security;
+using BuildingBlocks.ServiceDiscovery;
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
 using Identity.Api.Authentication;
@@ -19,6 +20,8 @@ builder.Services.AddSingleton<PasswordHasher>();
 builder.Services.AddSingleton<IUserDirectory, ConfigurationUserDirectory>();
 builder.Services.AddSingleton<IRefreshTokenStore, InMemoryRefreshTokenStore>();
 
+builder.Services.AddConsulRegistration(builder.Configuration, "identity");
+builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -27,6 +30,7 @@ app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapHealthChecks("/health");
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapIdentityEndpoints();
