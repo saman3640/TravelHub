@@ -111,6 +111,19 @@
 | Push از Handler با Interface | `docs/learning/websocket.md` | `IReservationNotifier`، `SignalRReservationNotifier` | ⬜ |
 | TCP Framing و Partial Read | `docs/learning/tcp-socket.md` | `src/Labs/SocketLab/LengthPrefixedProtocol.cs` | ⬜ |
 
+## Phase 8 — Messaging
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Exchange، Queue، Routing و ACK | `docs/learning/rabbitmq.md` | `MessagingServiceCollectionExtensions.cs` | ⬜ |
+| Retry با Backoff و DLQ | `docs/learning/rabbitmq.md` | `UseMessageRetry` در `MessagingServiceCollectionExtensions` | ⬜ |
+| Consumer و IPublishEndpoint | `docs/learning/masstransit.md` | `Reservation.Api/Messaging/PaymentCompletedConsumer.cs` | ⬜ |
+| Outbox در همان Transaction | `docs/learning/outbox-inbox.md` | `EfOutbox<TContext>`، `CreatePaymentHandler` | ⬜ |
+| Outbox Dispatcher با Backoff | `docs/learning/outbox-inbox.md` | `OutboxDispatcher<TContext>` | ⬜ |
+| Inbox با کلید یکتا | `docs/learning/outbox-inbox.md` | `EfInboxStore<TContext>`، `InboxMessageConfiguration` | ⬜ |
+| فیلتر Idempotent Consumer | `docs/learning/outbox-inbox.md` | `InboxFilter<T>` | ⬜ |
+| Transport حافظه برای تست | `docs/learning/masstransit.md` | `Messaging:Transport = InMemory`، `MessagingTests` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |

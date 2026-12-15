@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 7
+آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 8
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 8 — Messaging (شروع نشده) |
-| فازهای کامل‌شده | Phase 0 تا Phase 7 |
+| فاز جاری | Phase 9 — Saga (شروع نشده) |
+| فازهای کامل‌شده | Phase 0 تا Phase 8 |
 | تعداد سرویس‌های اجرایی | 4 (Identity، Organization، Reservation، Wallet) |
 | پروژه‌های Solution | 30 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (113 تست، 46 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (116 تست، 49 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,16 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 8)
+
+- `BuildingBlocks.Messaging`: `AddTravelHubMessaging` با سه Transport (`RabbitMq`، `InMemory`، `None`)، Retry با Backoff و DLQ استاندارد MassTransit.
+- Outbox: جدول `outbox_messages` در Wallet، `EfOutbox` بدون SaveChanges، `OutboxDispatcher` با Backoff.
+- Inbox: جدول `inbox_messages` با کلید ترکیبی `(MessageId, Consumer)`، `InboxFilter<T>` و `EfInboxStore<T>`.
+- `PaymentCompletedIntegrationEvent` از Wallet (Outbox) به Reservation (Consumer)؛ `Payment.Reference` اختیاری و رزرو با همان کد Confirm می‌شود.
+- Migration `AddOutboxAndPaymentReference` (Wallet) و `AddInbox` (Reservation)؛ سرویس RabbitMQ در `docker-compose.yml`.
+- ۳ تست جدید (Outbox dispatch، Consumer، Inbox unique key).
+- [rabbitmq.md](docs/learning/rabbitmq.md)، [masstransit.md](docs/learning/masstransit.md)، [outbox-inbox.md](docs/learning/outbox-inbox.md)
 
 ## آنچه ساخته شده است (Phase 7)
 
@@ -96,7 +106,7 @@
 
 | مورد | فاز |
 | --- | --- |
-| RabbitMQ، Saga، Outbox/Inbox | Phase 8–9 |
+| Saga، Compensation | Phase 9 |
 | YARP، Consul، Redis، MinIO، Elasticsearch | Phase 10–11 |
 | Observability | Phase 12 |
 | Docker Compose و Kubernetes | Phase 13–14 |
@@ -113,6 +123,6 @@
 
 ## قدم بعدی
 
-Phase 8: RabbitMQ، MassTransit، Outbox/Inbox. جزئیات: `planning/phase-08-messaging.md`.
+Phase 9: Saga و State Machine رزرو. جزئیات: `planning/phase-09-saga.md`.
 
-بدهی فنی Phase 7 در [planning/phase-07-network-communications.md](planning/phase-07-network-communications.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 8 در [planning/phase-08-messaging.md](planning/phase-08-messaging.md) بخش 8 ثبت شده است.
