@@ -1,5 +1,6 @@
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Contracts;
 using BuildingBlocks.Domain.Exceptions;
 using BuildingBlocks.Domain.ValueObjects;
 using Reservation.Application.Abstractions;
@@ -13,7 +14,10 @@ using TravelHub.Reservation.Domain.ValueObjects;
 
 namespace Reservation.Application.Handlers;
 
-public sealed class CreateReservationHandler(IReservationRepository repository, TimeProvider clock)
+public sealed class CreateReservationHandler(
+    IReservationRepository repository,
+    IReservationSearchIndex search,
+    TimeProvider clock)
     : IRequestHandler<CreateReservationCommand, ReservationView>
 {
     public async Task<ReservationView> HandleAsync(CreateReservationCommand request, CancellationToken cancellationToken)
@@ -31,6 +35,7 @@ public sealed class CreateReservationHandler(IReservationRepository repository, 
             clock);
 
         await repository.AddAsync(reservation, cancellationToken);
+        await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);
 
         return ReservationView.From(reservation);
     }
@@ -39,6 +44,7 @@ public sealed class CreateReservationHandler(IReservationRepository repository, 
 public sealed class ConfirmReservationHandler(
     IReservationRepository repository,
     IReservationNotifier notifier,
+    IReservationSearchIndex search,
     TimeProvider clock) : IRequestHandler<ConfirmReservationCommand, ReservationView>
 {
     public async Task<ReservationView> HandleAsync(ConfirmReservationCommand request, CancellationToken cancellationToken)
@@ -52,6 +58,7 @@ public sealed class ConfirmReservationHandler(
         await repository.SaveChangesAsync(cancellationToken);
 
         var view = ReservationView.From(reservation);
+        await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);
         await notifier.StatusChangedAsync(reservation.TenantId, view, cancellationToken);
 
         return view;
@@ -61,6 +68,7 @@ public sealed class ConfirmReservationHandler(
 public sealed class CancelReservationHandler(
     IReservationRepository repository,
     IReservationNotifier notifier,
+    IReservationSearchIndex search,
     TimeProvider clock) : IRequestHandler<CancelReservationCommand, ReservationView>
 {
     public async Task<ReservationView> HandleAsync(CancelReservationCommand request, CancellationToken cancellationToken)
@@ -74,6 +82,7 @@ public sealed class CancelReservationHandler(
         await repository.SaveChangesAsync(cancellationToken);
 
         var view = ReservationView.From(reservation);
+        await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);
         await notifier.StatusChangedAsync(reservation.TenantId, view, cancellationToken);
 
         return view;
@@ -83,6 +92,7 @@ public sealed class CancelReservationHandler(
 public sealed class FailReservationHandler(
     IReservationRepository repository,
     IReservationNotifier notifier,
+    IReservationSearchIndex search,
     TimeProvider clock) : IRequestHandler<FailReservationCommand, ReservationView>
 {
     public async Task<ReservationView> HandleAsync(FailReservationCommand request, CancellationToken cancellationToken)
@@ -96,10 +106,20 @@ public sealed class FailReservationHandler(
         await repository.SaveChangesAsync(cancellationToken);
 
         var view = ReservationView.From(reservation);
+        await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);
         await notifier.StatusChangedAsync(reservation.TenantId, view, cancellationToken);
 
         return view;
     }
+}
+
+public sealed class SearchReservationsHandler(IReservationSearchIndex search)
+    : IRequestHandler<SearchReservationsQuery, IReadOnlyList<ReservationSearchDocument>>
+{
+    public Task<IReadOnlyList<ReservationSearchDocument>> HandleAsync(
+        SearchReservationsQuery request,
+        CancellationToken cancellationToken) =>
+        search.SearchAsync(request.TenantId, request.Query, cancellationToken);
 }
 
 public sealed class GetReservationHandler(IReservationRepository repository)
@@ -133,6 +153,18 @@ public sealed class ListReservationsHandler(IReservationRepository repository)
             request.Page,
             request.PageSize);
     }
+}
+
+public static class ReservationSearchMapper
+{
+    public static ReservationSearchDocument ToSearchDocument(this ReservationAggregate reservation) => new(
+        reservation.Id.Value,
+        reservation.TenantId,
+        reservation.Code,
+        reservation.CustomerEmail,
+        reservation.Status.ToString(),
+        reservation.TotalPrice.Amount,
+        reservation.TotalPrice.Currency.Code);
 }
 
 internal static class ReservationTenantGuard

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Contracts;
 using BuildingBlocks.Security;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Reservation.Api.Contracts;
@@ -26,6 +27,7 @@ public static class ReservationEndpoints
             .RequireAuthorization(Permissions.ReservationCreate)
             .WithName("CreateReservation");
         reservations.MapGet("/", List).WithName("ListReservations");
+        reservations.MapGet("/search", Search).WithName("SearchReservations");
         reservations.MapGet("/{reservationId:guid}", Get).WithName("GetReservation");
         reservations.MapPost("/{reservationId:guid}/confirm", Confirm).WithName("ConfirmReservation");
         reservations.MapPost("/{reservationId:guid}/cancel", Cancel).WithName("CancelReservation");
@@ -60,6 +62,16 @@ public static class ReservationEndpoints
         CancellationToken cancellationToken = default) =>
         TypedResults.Ok(await sender.SendAsync(
             new ListReservationsQuery(user.Resolve(tenantId), status, page, pageSize),
+            cancellationToken));
+
+    private static async Task<Ok<IReadOnlyList<ReservationSearchDocument>>> Search(
+        ClaimsPrincipal user,
+        string? q,
+        Guid? tenantId,
+        ISender sender,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await sender.SendAsync(
+            new SearchReservationsQuery(user.Resolve(tenantId), q),
             cancellationToken));
 
     private static async Task<Ok<ReservationView>> Get(

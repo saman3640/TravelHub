@@ -1,6 +1,7 @@
 using BuildingBlocks.Contracts;
 using MassTransit;
 using Reservation.Application.Abstractions;
+using Reservation.Application.Handlers;
 using Reservation.Application.Views;
 using TravelHub.Reservation.Domain.Enums;
 
@@ -14,6 +15,7 @@ namespace Reservation.Api.Messaging;
 public sealed class PaymentCompletedConsumer(
     IReservationRepository repository,
     IReservationNotifier notifier,
+    IReservationSearchIndex search,
     TimeProvider clock) : IConsumer<PaymentCompletedIntegrationEvent>
 {
     public async Task Consume(ConsumeContext<PaymentCompletedIntegrationEvent> context)
@@ -37,6 +39,8 @@ public sealed class PaymentCompletedConsumer(
 
         reservation.MarkConfirmed(message.ProviderReference, clock);
         await repository.SaveChangesAsync(context.CancellationToken);
+
+        await search.IndexAsync(reservation.ToSearchDocument(), context.CancellationToken);
 
         var view = ReservationView.From(reservation);
         await notifier.StatusChangedAsync(reservation.TenantId, view, context.CancellationToken);

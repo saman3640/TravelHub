@@ -1,6 +1,7 @@
 using BuildingBlocks.Contracts;
 using MassTransit;
 using Reservation.Application.Abstractions;
+using Reservation.Application.Handlers;
 using Reservation.Application.Views;
 using TravelHub.Reservation.Domain.Enums;
 using TravelHub.Reservation.Domain.Ids;
@@ -14,6 +15,7 @@ namespace Reservation.Api.Messaging;
 public sealed class ReservationSagaOutcomeConsumer(
     IReservationRepository repository,
     IReservationNotifier notifier,
+    IReservationSearchIndex search,
     TimeProvider clock) :
     IConsumer<ReservationConfirmedIntegrationEvent>,
     IConsumer<ReservationFailedIntegrationEvent>
@@ -31,6 +33,7 @@ public sealed class ReservationSagaOutcomeConsumer(
 
         reservation.MarkConfirmed(context.Message.ProviderReference, clock);
         await repository.SaveChangesAsync(context.CancellationToken);
+        await search.IndexAsync(reservation.ToSearchDocument(), context.CancellationToken);
 
         var view = ReservationView.From(reservation);
         await notifier.StatusChangedAsync(reservation.TenantId, view, context.CancellationToken);
@@ -49,6 +52,7 @@ public sealed class ReservationSagaOutcomeConsumer(
 
         reservation.MarkFailed(context.Message.Reason, clock);
         await repository.SaveChangesAsync(context.CancellationToken);
+        await search.IndexAsync(reservation.ToSearchDocument(), context.CancellationToken);
 
         var view = ReservationView.From(reservation);
         await notifier.StatusChangedAsync(reservation.TenantId, view, context.CancellationToken);
