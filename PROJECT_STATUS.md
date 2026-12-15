@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-14 — پایان Phase 6
+آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 7
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 7 — Network Communications (شروع نشده) |
-| فازهای کامل‌شده | Phase 0 تا Phase 6 |
+| فاز جاری | Phase 8 — Messaging (شروع نشده) |
+| فازهای کامل‌شده | Phase 0 تا Phase 7 |
 | تعداد سرویس‌های اجرایی | 4 (Identity، Organization، Reservation، Wallet) |
-| پروژه‌های Solution | 27 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 8 تست) |
+| پروژه‌های Solution | 30 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (101 تست، 39 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (113 تست، 46 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,16 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 7)
+
+- `TravelHub.Grpc.Contracts` با سه نوع Call: Unary، Server Streaming و Bidirectional (Dry Run برای انتقال).
+- gRPC Server در Organization (`TenantDirectory`) و Wallet (`WalletLedger`)؛ پول به‌صورت رشته منتقل می‌شود.
+- WebSocket خام `/ws/reservations/{reservationId}` با Monitor برای Close frame و بستن تمیز.
+- SignalR Hub `/hubs/reservations` با Group به ازای Tenant و اعلان از Handler با `IReservationNotifier`.
+- `SocketLab`: Length-Prefixed Framing، تست‌های Partial Read و چند Frame در یک Read.
+- ۱۲ تست جدید: ۵ SocketLab، ۴ gRPC، ۳ Realtime.
+- [grpc.md](docs/learning/grpc.md)، [websocket.md](docs/learning/websocket.md)، [tcp-socket.md](docs/learning/tcp-socket.md)
 
 ## آنچه ساخته شده است (Phase 6)
 
@@ -86,9 +96,6 @@
 
 | مورد | فاز |
 | --- | --- |
-| Idempotency و Payment | Phase 6 |
-| Idempotency و Payment | Phase 6 |
-| gRPC، WebSocket، SignalR، SocketLab | Phase 7 |
 | RabbitMQ، Saga، Outbox/Inbox | Phase 8–9 |
 | YARP، Consul، Redis، MinIO، Elasticsearch | Phase 10–11 |
 | Observability | Phase 12 |
@@ -106,6 +113,6 @@
 
 ## قدم بعدی
 
-Phase 7: gRPC، WebSocket، SignalR و SocketLab. جزئیات: `planning/phase-07-network-communications.md`.
+Phase 8: RabbitMQ، MassTransit، Outbox/Inbox. جزئیات: `planning/phase-08-messaging.md`.
 
-بدهی فنی Phase 6 در [planning/phase-06-wallet-payment.md](planning/phase-06-wallet-payment.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 7 در [planning/phase-07-network-communications.md](planning/phase-07-network-communications.md) بخش 8 ثبت شده است.

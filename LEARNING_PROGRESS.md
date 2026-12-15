@@ -98,6 +98,19 @@
 | Payment و Provider | `docs/learning/wallet-and-ledger.md` | `Payment`، `SimulatedPaymentProvider` | ⬜ |
 | انتقال دوطرفه در یک Transaction | `docs/learning/wallet-and-ledger.md` | `TransferFundsHandler` | ⬜ |
 
+## Phase 7 — Network Communications
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Protobuf و قرارداد `.proto` | `docs/learning/grpc.md` | `src/Contracts/TravelHub.Grpc.Contracts/Protos/*.proto` | ⬜ |
+| Unary، Server Streaming، Bidirectional | `docs/learning/grpc.md` | `Organization.Api/Grpc/TenantGrpcService.cs`، `Wallet.Api/Grpc/WalletGrpcService.cs` | ⬜ |
+| پول روی gRPC با رشته | `docs/learning/grpc.md` | `WalletGrpcService.GetBalance` | ⬜ |
+| Deadline و Cancellation | `docs/learning/grpc.md` | `WalletGrpcService.WatchBalance` | ⬜ |
+| WebSocket Handshake و Close | `docs/learning/websocket.md` | `Reservation.Api/Realtime/ReservationSocketEndpoints.cs` | ⬜ |
+| SignalR Hub و Group | `docs/learning/websocket.md` | `Reservation.Api/Realtime/ReservationHub.cs` | ⬜ |
+| Push از Handler با Interface | `docs/learning/websocket.md` | `IReservationNotifier`، `SignalRReservationNotifier` | ⬜ |
+| TCP Framing و Partial Read | `docs/learning/tcp-socket.md` | `src/Labs/SocketLab/LengthPrefixedProtocol.cs` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
