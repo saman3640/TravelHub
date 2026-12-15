@@ -1,4 +1,5 @@
 using BuildingBlocks.Contracts;
+using BuildingBlocks.Observability;
 using MassTransit;
 using Reservation.Application.Abstractions;
 using Reservation.Application.Handlers;
@@ -37,8 +38,13 @@ public sealed class PaymentCompletedConsumer(
             return;
         }
 
+        using var activity = TravelHubDiagnostics.ActivitySource.StartActivity("payment.completed.apply");
+        activity?.SetTag("reservation.id", reservation.Id.Value);
+        activity?.SetTag("tenant.id", reservation.TenantId);
+
         reservation.MarkConfirmed(message.ProviderReference, clock);
         await repository.SaveChangesAsync(context.CancellationToken);
+        TravelHubMetrics.PaymentsCompleted.Add(1, new KeyValuePair<string, object?>("tenant.id", reservation.TenantId));
 
         await search.IndexAsync(reservation.ToSearchDocument(), context.CancellationToken);
 

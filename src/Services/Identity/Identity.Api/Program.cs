@@ -1,3 +1,4 @@
+using BuildingBlocks.Observability;
 using BuildingBlocks.Security;
 using BuildingBlocks.ServiceDiscovery;
 using BuildingBlocks.Web;
@@ -8,6 +9,8 @@ using Identity.Api.Tokens;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddTravelHubObservability("identity");
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();

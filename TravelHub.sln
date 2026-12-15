@@ -99,6 +99,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildingBlocks.Storage", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildingBlocks.Search", "src\BuildingBlocks\BuildingBlocks.Search\BuildingBlocks.Search.csproj", "{C51FEFC1-D7BF-4E0E-A251-C507C4CB1576}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BuildingBlocks.Observability", "src\BuildingBlocks\BuildingBlocks.Observability\BuildingBlocks.Observability.csproj", "{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -565,6 +567,18 @@ Global
 		{C51FEFC1-D7BF-4E0E-A251-C507C4CB1576}.Release|x64.Build.0 = Release|Any CPU
 		{C51FEFC1-D7BF-4E0E-A251-C507C4CB1576}.Release|x86.ActiveCfg = Release|Any CPU
 		{C51FEFC1-D7BF-4E0E-A251-C507C4CB1576}.Release|x86.Build.0 = Release|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Debug|x64.Build.0 = Debug|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Debug|x86.Build.0 = Debug|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Release|x64.ActiveCfg = Release|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Release|x64.Build.0 = Release|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Release|x86.ActiveCfg = Release|Any CPU
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -615,5 +629,6 @@ Global
 		{A7E3771A-F250-4E82-99EB-959967D460F4} = {90298CBA-BD6F-3A0A-69D5-97CAD7B05E7E}
 		{C98E1A12-2111-4F44-B11A-7AB8695C5375} = {90298CBA-BD6F-3A0A-69D5-97CAD7B05E7E}
 		{C51FEFC1-D7BF-4E0E-A251-C507C4CB1576} = {90298CBA-BD6F-3A0A-69D5-97CAD7B05E7E}
+		{41D90FA0-86BA-446A-B5E2-24A724EA8C4C} = {90298CBA-BD6F-3A0A-69D5-97CAD7B05E7E}
 	EndGlobalSection
 EndGlobal

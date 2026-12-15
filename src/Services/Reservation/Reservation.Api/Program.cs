@@ -1,3 +1,4 @@
+using BuildingBlocks.Observability;
 using BuildingBlocks.Messaging;
 using BuildingBlocks.Security;
 using BuildingBlocks.ServiceDiscovery;
@@ -17,6 +18,8 @@ using Reservation.Infrastructure.Search;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddTravelHubObservability("reservation");
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();

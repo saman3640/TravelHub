@@ -1,3 +1,4 @@
+using BuildingBlocks.Observability;
 using System.Threading.RateLimiting;
 using BuildingBlocks.Web;
 using Microsoft.AspNetCore.RateLimiting;
@@ -6,6 +7,8 @@ using TravelHub.Gateway;
 using Yarp.ReverseProxy.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddTravelHubObservability("gateway");
 
 var gatewaySection = builder.Configuration.GetSection(GatewayOptions.SectionName);
 

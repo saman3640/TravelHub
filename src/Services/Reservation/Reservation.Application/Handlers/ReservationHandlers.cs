@@ -2,6 +2,7 @@ using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
 using BuildingBlocks.Contracts;
 using BuildingBlocks.Domain.Exceptions;
+using BuildingBlocks.Observability;
 using BuildingBlocks.Domain.ValueObjects;
 using Reservation.Application.Abstractions;
 using Reservation.Application.Commands;
@@ -22,6 +23,10 @@ public sealed class CreateReservationHandler(
 {
     public async Task<ReservationView> HandleAsync(CreateReservationCommand request, CancellationToken cancellationToken)
     {
+        using var activity = TravelHubDiagnostics.ActivitySource.StartActivity("reservation.create");
+        activity?.SetTag("tenant.id", request.TenantId);
+        activity?.SetTag("reservation.code", request.Code);
+
         var items = request.Items.Select(item => ReservationItem.Create(
             item.Description,
             DateRange.Create(item.Start, item.End),
@@ -36,6 +41,7 @@ public sealed class CreateReservationHandler(
 
         await repository.AddAsync(reservation, cancellationToken);
         await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);
+        TravelHubMetrics.ReservationsCreated.Add(1, new KeyValuePair<string, object?>("tenant.id", reservation.TenantId));
 
         return ReservationView.From(reservation);
     }
@@ -56,6 +62,7 @@ public sealed class ConfirmReservationHandler(
         reservation.EnsureTenant(request.TenantId);
         reservation.MarkConfirmed(request.ProviderReference, clock);
         await repository.SaveChangesAsync(cancellationToken);
+        TravelHubMetrics.ReservationStatusChanges.Add(1, new KeyValuePair<string, object?>("status", reservation.Status.ToString()));
 
         var view = ReservationView.From(reservation);
         await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);
@@ -80,6 +87,7 @@ public sealed class CancelReservationHandler(
         reservation.EnsureTenant(request.TenantId);
         reservation.Cancel(request.Reason, clock);
         await repository.SaveChangesAsync(cancellationToken);
+        TravelHubMetrics.ReservationStatusChanges.Add(1, new KeyValuePair<string, object?>("status", reservation.Status.ToString()));
 
         var view = ReservationView.From(reservation);
         await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);
@@ -104,6 +112,7 @@ public sealed class FailReservationHandler(
         reservation.EnsureTenant(request.TenantId);
         reservation.MarkFailed(request.Reason, clock);
         await repository.SaveChangesAsync(cancellationToken);
+        TravelHubMetrics.ReservationStatusChanges.Add(1, new KeyValuePair<string, object?>("status", reservation.Status.ToString()));
 
         var view = ReservationView.From(reservation);
         await search.IndexAsync(reservation.ToSearchDocument(), cancellationToken);

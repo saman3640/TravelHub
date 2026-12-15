@@ -1,3 +1,4 @@
+using BuildingBlocks.Observability;
 using BuildingBlocks.Caching;
 using BuildingBlocks.Security;
 using BuildingBlocks.ServiceDiscovery;
@@ -10,6 +11,8 @@ using Organization.Infrastructure;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddTravelHubObservability("organization");
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();

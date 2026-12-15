@@ -1,3 +1,4 @@
+using BuildingBlocks.Observability;
 using BuildingBlocks.Messaging;
 using BuildingBlocks.Security;
 using BuildingBlocks.ServiceDiscovery;
@@ -11,6 +12,8 @@ using Wallet.Application;
 using Wallet.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddTravelHubObservability("wallet");
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
