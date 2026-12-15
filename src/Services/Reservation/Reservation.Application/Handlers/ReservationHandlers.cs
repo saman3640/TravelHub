@@ -36,8 +36,10 @@ public sealed class CreateReservationHandler(IReservationRepository repository, 
     }
 }
 
-public sealed class ConfirmReservationHandler(IReservationRepository repository, TimeProvider clock)
-    : IRequestHandler<ConfirmReservationCommand, ReservationView>
+public sealed class ConfirmReservationHandler(
+    IReservationRepository repository,
+    IReservationNotifier notifier,
+    TimeProvider clock) : IRequestHandler<ConfirmReservationCommand, ReservationView>
 {
     public async Task<ReservationView> HandleAsync(ConfirmReservationCommand request, CancellationToken cancellationToken)
     {
@@ -49,12 +51,17 @@ public sealed class ConfirmReservationHandler(IReservationRepository repository,
         reservation.MarkConfirmed(request.ProviderReference, clock);
         await repository.SaveChangesAsync(cancellationToken);
 
-        return ReservationView.From(reservation);
+        var view = ReservationView.From(reservation);
+        await notifier.StatusChangedAsync(reservation.TenantId, view, cancellationToken);
+
+        return view;
     }
 }
 
-public sealed class CancelReservationHandler(IReservationRepository repository, TimeProvider clock)
-    : IRequestHandler<CancelReservationCommand, ReservationView>
+public sealed class CancelReservationHandler(
+    IReservationRepository repository,
+    IReservationNotifier notifier,
+    TimeProvider clock) : IRequestHandler<CancelReservationCommand, ReservationView>
 {
     public async Task<ReservationView> HandleAsync(CancelReservationCommand request, CancellationToken cancellationToken)
     {
@@ -66,12 +73,17 @@ public sealed class CancelReservationHandler(IReservationRepository repository, 
         reservation.Cancel(request.Reason, clock);
         await repository.SaveChangesAsync(cancellationToken);
 
-        return ReservationView.From(reservation);
+        var view = ReservationView.From(reservation);
+        await notifier.StatusChangedAsync(reservation.TenantId, view, cancellationToken);
+
+        return view;
     }
 }
 
-public sealed class FailReservationHandler(IReservationRepository repository, TimeProvider clock)
-    : IRequestHandler<FailReservationCommand, ReservationView>
+public sealed class FailReservationHandler(
+    IReservationRepository repository,
+    IReservationNotifier notifier,
+    TimeProvider clock) : IRequestHandler<FailReservationCommand, ReservationView>
 {
     public async Task<ReservationView> HandleAsync(FailReservationCommand request, CancellationToken cancellationToken)
     {
@@ -83,7 +95,10 @@ public sealed class FailReservationHandler(IReservationRepository repository, Ti
         reservation.MarkFailed(request.Reason, clock);
         await repository.SaveChangesAsync(cancellationToken);
 
-        return ReservationView.From(reservation);
+        var view = ReservationView.From(reservation);
+        await notifier.StatusChangedAsync(reservation.TenantId, view, cancellationToken);
+
+        return view;
     }
 }
 
