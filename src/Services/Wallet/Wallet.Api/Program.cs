@@ -4,6 +4,7 @@ using BuildingBlocks.Web.Errors;
 using Scalar.AspNetCore;
 using Wallet.Api;
 using Wallet.Api.Endpoints;
+using Wallet.Api.Grpc;
 using Wallet.Application;
 using Wallet.Infrastructure;
 
@@ -18,6 +19,7 @@ builder.Services.AddWalletPersistence(builder.Configuration);
 builder.Services.AddWalletApplication();
 builder.Services.AddTravelHubSecurity(builder.Configuration);
 builder.Services.AddOpenApi();
+builder.Services.AddGrpc();
 
 var app = builder.Build();
 
@@ -29,5 +31,6 @@ app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapWalletEndpoints();
 app.MapPaymentEndpoints();
+app.MapGrpcService<WalletGrpcService>();
 
 app.Run();

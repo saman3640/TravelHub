@@ -2,6 +2,7 @@ using BuildingBlocks.Security;
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
 using Organization.Api.Endpoints;
+using Organization.Api.Grpc;
 using Organization.Application;
 using Organization.Infrastructure;
 using Scalar.AspNetCore;
@@ -16,6 +17,7 @@ builder.Services.AddOrganizationPersistence(builder.Configuration);
 builder.Services.AddOrganizationApplication();
 builder.Services.AddTravelHubSecurity(builder.Configuration);
 builder.Services.AddOpenApi();
+builder.Services.AddGrpc();
 
 var app = builder.Build();
 
@@ -26,5 +28,6 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapOrganizationEndpoints();
+app.MapGrpcService<TenantGrpcService>();
 
 app.Run();

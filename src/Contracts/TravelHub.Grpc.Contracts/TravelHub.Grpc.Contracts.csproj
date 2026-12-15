@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>TravelHub.Grpc</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="Grpc.Tools">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Server base classes and client stubs are generated from the same file, so a
+       change in the contract cannot drift between the two sides. -->
+  <ItemGroup>
+    <Protobuf Include="Protos\organization.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\wallet.proto" GrpcServices="Both" />
+  </ItemGroup>
+
+</Project>

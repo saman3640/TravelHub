@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package travelhub.wallet.v1;
+
+option csharp_namespace = "TravelHub.Grpc.Wallet";
+
+// Balance reads for other services. Money is sent as a string, not a double:
+// protobuf has no decimal type, and a binary float must never hold money.
+service WalletLedger {
+  // Unary.
+  rpc GetBalance (GetBalanceRequest) returns (BalanceReply);
+
+  // Server streaming: the server keeps the call open and sends a line when the
+  // balance changes, until the client cancels or the deadline passes.
+  rpc WatchBalance (WatchBalanceRequest) returns (stream BalanceReply);
+
+  // Bidirectional streaming: a dry run. Each request gets its own answer on the
+  // same connection, in order. No money moves here.
+  rpc CheckTransfers (stream CheckTransferRequest) returns (stream CheckTransferReply);
+}
+
+message GetBalanceRequest {
+  string wallet_id = 1;
+}
+
+message WatchBalanceRequest {
+  string wallet_id = 1;
+  int32 max_updates = 2;
+}
+
+message BalanceReply {
+  string wallet_id = 1;
+  string available = 2;
+  string held = 3;
+  string currency = 4;
+  int64 sequence = 5;
+}
+
+message CheckTransferRequest {
+  string source_wallet_id = 1;
+  string destination_wallet_id = 2;
+  string amount = 3;
+  string currency = 4;
+}
+
+message CheckTransferReply {
+  bool accepted = 1;
+  string reason = 2;
+}

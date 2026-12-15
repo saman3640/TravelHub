@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package travelhub.organization.v1;
+
+option csharp_namespace = "TravelHub.Grpc.Organization";
+
+// Read-only view of the tenant directory for other services.
+service TenantDirectory {
+  // Unary: one request, one reply.
+  rpc GetTenant (GetTenantRequest) returns (TenantReply);
+
+  // Server streaming: one request, a stream of replies.
+  rpc StreamTenants (StreamTenantsRequest) returns (stream TenantReply);
+}
+
+message GetTenantRequest {
+  string tenant_id = 1;
+}
+
+message StreamTenantsRequest {
+  // Empty means every GSA.
+  string gsa_id = 1;
+  int32 page_size = 2;
+}
+
+message TenantReply {
+  string tenant_id = 1;
+  string gsa_id = 2;
+  string code = 3;
+  string name = 4;
+  string status = 5;
+}
