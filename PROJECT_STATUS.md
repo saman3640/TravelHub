@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 10
+آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 11
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 11 — Cache, Storage & Search (شروع نشده) |
-| فازهای کامل‌شده | Phase 0 تا Phase 10 |
+| فاز جاری | Phase 12 — Observability (شروع نشده) |
+| فازهای کامل‌شده | Phase 0 تا Phase 11 |
 | سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) |
-| پروژه‌های Solution | 30 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
+| پروژه‌های Solution | 33 (10 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (127 تست، 49 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (134 تست، 54 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -23,7 +23,18 @@
 | Docker | 29.9.3 (Docker Desktop) | ✅ |
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
-| PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+| PostgreSQL | کلاستر موقت روی پورت 55433 برای تست‌ها اجرا شد | ✅ (تست) |
+| Docker Hub (Redis/MinIO/Elasticsearch/Consul/RabbitMQ) | در این محیط مسدود (403) | ⛔ |
+
+## آنچه ساخته شده است (Phase 11)
+
+- `BuildingBlocks.Caching` روی `IDistributedCache`: `ICacheService` با Get/Set/Remove/GetOrSet، قفل per-key برای Cache Stampede و خطای غیرکشنده. `Redis:Enabled=false` پیش‌فرض (Memory)؛ با `true` Redis.
+- Cache Aside برای `GetTenantQuery` با TTL پنج دقیقه و Invalidation در Activate/Suspend/Reactivate/AddTenantUser.
+- `BuildingBlocks.Storage`: `MinioDocumentStorage` با SDK رسمی MinIO 7.0.0، Bucket خصوصی `visa-documents`، Presigned URL با انقضای ۵ دقیقه و قوانین `DocumentRules` (PDF/JPEG/PNG، حداکثر ۵MB).
+- دو Endpoint سند ویزا در `Reservation.Api` با کنترل دسترسی و محدوده‌ی Tenant؛ `503 storage.disabled` وقتی Storage خاموش است.
+- `BuildingBlocks.Search` + `ElasticsearchReservationSearchIndex` با HttpClient خام: Index/Delete Best-Effort بعد از Create/Confirm/Cancel/Fail و در دو Consumer؛ `GET /api/reservations/search?q=&tenantId=` با فیلتر Tenant و `multi_match`.
+- سرویس‌های `redis`، `minio` و `elasticsearch` در `docker-compose.yml`؛ ۲۱ تست واحد جدید BuildingBlocks و ۵ تست یکپارچه جدید.
+- [redis-caching.md](docs/learning/redis-caching.md)، [dragonfly.md](docs/learning/dragonfly.md)، [minio-object-storage.md](docs/learning/minio-object-storage.md)، [elasticsearch.md](docs/learning/elasticsearch.md)
 
 ## آنچه ساخته شده است (Phase 10)
 
@@ -123,7 +134,6 @@
 
 | مورد | فاز |
 | --- | --- |
-| Redis، MinIO، Elasticsearch | Phase 11 |
 | Observability | Phase 12 |
 | Docker Compose و Kubernetes | Phase 13–14 |
 | CI/CD و پایان پروژه | Phase 15، 17 |
@@ -139,6 +149,6 @@
 
 ## قدم بعدی
 
-Phase 11: Redis، MinIO و Elasticsearch. جزئیات: `planning/phase-11-cache-storage-search.md`.
+Phase 12: Observability (OpenTelemetry، Prometheus، Grafana، Kibana). جزئیات: `planning/phase-12-observability.md`.
 
-بدهی فنی Phase 10 در [planning/phase-10-gateway-discovery.md](planning/phase-10-gateway-discovery.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 11 (از جمله اجرا نشدن واقعی Redis/MinIO/Elasticsearch به‌دلیل مسدود بودن Docker Hub و Best-Effort بودن Index) در [planning/phase-11-cache-storage-search.md](planning/phase-11-cache-storage-search.md) بخش 8 ثبت شده است.

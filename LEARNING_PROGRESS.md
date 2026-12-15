@@ -149,6 +149,21 @@
 | کشف سرویس سالم از Consul | `docs/learning/consul-service-discovery.md` | `ConsulProxyConfigProvider.ResolveFromConsulAsync` | ⬜ |
 | Health Check و Deregister | `docs/learning/consul-service-discovery.md` | `/health` در چهار API و `StopAsync` | ⬜ |
 
+## Phase 11 — Cache, Storage & Search
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Cache Aside و TTL | `docs/learning/redis-caching.md` | `TenantHandlers.GetTenantHandler`، `DistributedCacheService.GetOrSetAsync` | ✅ |
+| Invalidation بعد از نوشتن | `docs/learning/redis-caching.md` | هندلرهای نوشتن `TenantHandlers.cs` | ✅ |
+| Cache Stampede و قفل per-key | `docs/learning/redis-caching.md` | `DistributedCacheService` (`ConcurrentDictionary<string, SemaphoreSlim>`) | ✅ |
+| خطای غیرکشنده کش | `docs/learning/redis-caching.md` | `DistributedCacheService` (catch + Warning) | ✅ |
+| جایگزینی Redis با Dragonfly | `docs/learning/dragonfly.md` | `docker-compose.yml` (فقط تغییر Image) | 📖 |
+| Presigned URL و Bucket خصوصی | `docs/learning/minio-object-storage.md` | `MinioDocumentStorage`، `DocumentEndpoints` | ✅ |
+| اعتبارسنجی نوع/حجم و کلید امن | `docs/learning/minio-object-storage.md` | `DocumentRules` | ✅ |
+| Index، Query و فیلتر Tenant در Elasticsearch | `docs/learning/elasticsearch.md` | `ElasticsearchReservationSearchIndex` | ✅ |
+| ایندکس Best-Effort و Source of Truth | `docs/learning/elasticsearch.md` | هندلرهای نوشتن + دو Consumer | ✅ |
+| تست‌ها | `docs/learning/redis-caching.md`، `minio-object-storage.md`، `elasticsearch.md` | `CacheAndStorageTests`، `SearchIndexTests`، `ReservationDocumentsTests` | ✅ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
@@ -160,7 +175,6 @@
 | 8 | RabbitMQ، Exchange، Queue، Retry، DLQ، Outbox، Inbox |
 | 9 | Saga، State Machine، Compensation، Eventual Consistency |
 | 10 | YARP، Consul، Health Check، Load Balancing |
-| 11 | Cache Aside، TTL، Invalidation، Cache Stampede، Elasticsearch، MinIO |
 | 12 | Logs / Metrics / Traces، OpenTelemetry، Prometheus، Grafana، Kibana |
 | 13 | Dockerfile چندمرحله‌ای، Compose، Health Check، Volume |
 | 14 | Pod، Deployment، Service، ConfigMap، Secret، Ingress، HPA |
