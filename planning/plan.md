@@ -38,7 +38,7 @@
 | 9 | Saga | Reservation State Machine + Compensation | ✅ کامل |
 | 10 | Gateway & Discovery | YARP، Consul | ✅ کامل |
 | 11 | Cache & Storage & Search | Redis، MinIO، Elasticsearch | ✅ کامل |
-| 12 | Observability | OpenTelemetry، Prometheus، Grafana، Kibana | ⬜ |
+| 12 | Observability | OpenTelemetry، Prometheus، Grafana، Kibana | ✅ کامل |
 | 13 | Docker Compose | محیط کامل با Health Check | ⬜ |
 | 14 | Kubernetes | Manifest و Helm | ⬜ |
 | 15 | Testing & CI/CD | Testcontainers، Pipeline | ⬜ |
@@ -99,7 +99,7 @@ Phase 0 ──► Phase 1 ──► Phase 4 (لایه‌بندی) ──► Phas
 
 ## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-15)
 
-Phase 0 تا Phase 11 کامل شدند.
+Phase 0 تا Phase 12 کامل شدند.
 
 - گزارش Phase 0: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md)
 - گزارش Phase 1: [phase-01-domain-modeling.md](phase-01-domain-modeling.md)
@@ -108,7 +108,7 @@ Phase 0 تا Phase 11 کامل شدند.
 - گزارش Phase 4: [phase-04-clean-architecture-cqrs.md](phase-04-clean-architecture-cqrs.md)
 - گزارش Phase 5: [phase-05-identity-authorization.md](phase-05-identity-authorization.md)
 
-Build سبز (0 Warning) و 134 تست سبز (54 تست روی PostgreSQL واقعی). قدم بعدی: **Phase 12 — Observability**. جزئیات در [phase-12-observability.md](phase-12-observability.md).
+Build سبز (0 Warning) و 139 تست سبز (54 تست روی PostgreSQL و 3 تست روی Redis/RustFS/Elasticsearch واقعی). قدم بعدی: **Phase 13 — Docker Compose**. جزئیات در [phase-13-docker-compose.md](phase-13-docker-compose.md).
 
 - گزارش Phase 6: [phase-06-wallet-payment.md](phase-06-wallet-payment.md)
 - گزارش Phase 7: [phase-07-network-communications.md](phase-07-network-communications.md)
@@ -116,3 +116,4 @@ Build سبز (0 Warning) و 134 تست سبز (54 تست روی PostgreSQL وا�
 - گزارش Phase 9: [phase-09-saga.md](phase-09-saga.md)
 - گزارش Phase 10: [phase-10-gateway-discovery.md](phase-10-gateway-discovery.md)
 - گزارش Phase 11: [phase-11-cache-storage-search.md](phase-11-cache-storage-search.md)
+- گزارش Phase 12: [phase-12-observability.md](phase-12-observability.md)

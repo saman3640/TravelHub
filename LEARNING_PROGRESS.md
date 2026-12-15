@@ -164,6 +164,20 @@
 | ایندکس Best-Effort و Source of Truth | `docs/learning/elasticsearch.md` | هندلرهای نوشتن + دو Consumer | ✅ |
 | تست‌ها | `docs/learning/redis-caching.md`، `minio-object-storage.md`، `elasticsearch.md` | `CacheAndStorageTests`، `SearchIndexTests`، `ReservationDocumentsTests` | ✅ |
 
+## Phase 12 — Observability
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Structured Logging با Serilog | `docs/learning/observability.md` | `ObservabilityExtensions.AddTravelHubObservability` | ✅ |
+| Correlation با TraceId/SpanId در Log | `docs/learning/observability.md` | `Serilog.Enrichers.Span` + ASP.NET Core Activity | ✅ |
+| Distributed Tracing و Span دستی | `docs/learning/observability.md` | `TravelHubDiagnostics`، `reservation.create`، `payment.completed.apply` | ✅ |
+| Metric کسب‌وکاری و Runtime | `docs/learning/observability.md` | `TravelHubMetrics`، `AddRuntimeInstrumentation` | ✅ |
+| Propagation بین HTTP و RabbitMQ | `docs/learning/observability.md` | `AddHttpClientInstrumentation`، `AddSource("MassTransit")` | ✅ |
+| OTLP Collector و Fan-out | `docs/learning/observability.md` | `deploy/otel/collector-config.yaml` | ✅ |
+| Trace در Tempo و Metric در Prometheus | `docs/learning/observability.md` | `deploy/tempo/tempo.yaml`، `deploy/prometheus/prometheus.yml` | ✅ |
+| Dashboard در Grafana و Log در Kibana | `docs/learning/observability.md` | `deploy/grafana/dashboards/*.json` | ✅ |
+| تست | `docs/learning/observability.md` | `ObservabilityTests` | ✅ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
@@ -175,7 +189,6 @@
 | 8 | RabbitMQ، Exchange، Queue، Retry، DLQ، Outbox، Inbox |
 | 9 | Saga، State Machine، Compensation، Eventual Consistency |
 | 10 | YARP، Consul، Health Check، Load Balancing |
-| 12 | Logs / Metrics / Traces، OpenTelemetry، Prometheus، Grafana، Kibana |
 | 13 | Dockerfile چندمرحله‌ای، Compose، Health Check، Volume |
 | 14 | Pod، Deployment، Service، ConfigMap، Secret، Ingress، HPA |
 | 15 | استراتژی تست، Testcontainers، Contract Test، GitLab CI |

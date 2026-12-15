@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 11
+آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 12
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 12 — Observability (شروع نشده) |
-| فازهای کامل‌شده | Phase 0 تا Phase 11 |
+| فاز جاری | Phase 13 — Docker Compose (شروع نشده) |
+| فازهای کامل‌شده | Phase 0 تا Phase 12 |
 | سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) |
-| پروژه‌های Solution | 33 (10 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
+| پروژه‌های Solution | 34 (11 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (137 تست، 54 روی PostgreSQL و 3 روی Redis/RustFS/Elasticsearch واقعی) |
+| Unit + Integration Test | موفق (139 تست، 54 روی PostgreSQL و 3 روی Redis/RustFS/Elasticsearch واقعی) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -25,6 +25,16 @@
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL | کلاستر موقت روی پورت 55433 برای تست‌ها اجرا شد | ✅ (تست) |
 | Redis / RustFS / Elasticsearch (Docker) | در حال اجرا روی 6379، 9000، 9200 | ✅ |
+| Observability Stack (Docker) | Collector 4317/8889، Tempo 13200، Prometheus 9090، Grafana 3000، Kibana 5601 | ✅ |
+
+## آنچه ساخته شده است (Phase 12)
+
+- `BuildingBlocks.Observability`: Serilog (Console با TraceId/SpanId + OTLP)، OpenTelemetry 1.22 (AspNetCore، HttpClient، Runtime، MassTransit) با OTLP Exporter و Sampling نسبی. `Observability:Enabled=false` پیش‌فرض.
+- `TravelHubDiagnostics` (یک ActivitySource/Meter مشترک) و سه Counter کسب‌وکاری: رزرو ساخته‌شده، تغییر وضعیت رزرو، پرداخت تکمیل‌شده.
+- Span دستی `reservation.create` و `payment.completed.apply`.
+- اتصال به چهار API و Gateway؛ Stack کامل در Compose: OTLP Collector، Tempo (13200)، Prometheus، Grafana با سه Dashboard Provisioned و Kibana.
+- تست واقعی Stack: Trace در Tempo، متریک HTTP در Prometheus، لاگ در `travelhub-logs` و سه Dashboard در Grafana دیده شد.
+- [observability.md](docs/learning/observability.md)
 
 ## آنچه ساخته شده است (Phase 11)
 
@@ -135,7 +145,6 @@
 
 | مورد | فاز |
 | --- | --- |
-| Observability | Phase 12 |
 | Docker Compose و Kubernetes | Phase 13–14 |
 | CI/CD و پایان پروژه | Phase 15، 17 |
 | Blazor Admin | Phase 16 |
@@ -150,6 +159,6 @@
 
 ## قدم بعدی
 
-Phase 12: Observability (OpenTelemetry، Prometheus، Grafana، Kibana). جزئیات: `planning/phase-12-observability.md`.
+Phase 13: Docker Compose (Dockerfile چندمرحله‌ای، Health Check، Volume و اجرای کامل سرویس‌ها). جزئیات: `planning/phase-13-docker-compose.md`.
 
-بدهی فنی Phase 11 (از جمله اجرا نشدن واقعی Redis/MinIO/Elasticsearch به‌دلیل مسدود بودن Docker Hub و Best-Effort بودن Index) در [planning/phase-11-cache-storage-search.md](planning/phase-11-cache-storage-search.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 12 (Alerting/SLO، نبود Instrumentation برای EF/Redis، ذخیره‌سازی Local در Tempo، Sampling پیش‌فرض ۱.۰ و ...) در [planning/phase-12-observability.md](planning/phase-12-observability.md) بخش 8 ثبت شده است.
