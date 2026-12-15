@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 8
+آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 9
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 9 — Saga (شروع نشده) |
-| فازهای کامل‌شده | Phase 0 تا Phase 8 |
+| فاز جاری | Phase 10 — Gateway & Discovery (شروع نشده) |
+| فازهای کامل‌شده | Phase 0 تا Phase 9 |
 | تعداد سرویس‌های اجرایی | 4 (Identity، Organization، Reservation، Wallet) |
 | پروژه‌های Solution | 30 (7 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (116 تست، 49 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (121 تست، 49 تای آن روی PostgreSQL) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,6 +24,14 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL / RabbitMQ / Redis | هنوز راه‌اندازی نشده | ⏳ Phase 3 و 8 |
+
+## آنچه ساخته شده است (Phase 9)
+
+- `ReservationSaga` (MassTransit State Machine) با شش State: CheckingAvailability، AwaitingPayment، BookingSupplier، Compensating، Confirmed، Failed.
+- Compensation: `SupplierBookingFailed` یا Timeout → یک `RefundPaymentCommand` → `Compensating` → با `PaymentRefunded` → `Failed`. پیام تکراری با `Ignore` بی‌اثر است.
+- Outcome Consumer نتیجه را روی Aggregate رزرو اعمال می‌کند.
+- ۵ تست Saga با MassTransit Test Harness: موفق، خطای موجودی، خطای Provider با Refund، Timeout، دو رزرو مستقل.
+- [saga-pattern.md](docs/learning/saga-pattern.md)، [distributed-transaction-failure.md](docs/scenarios/distributed-transaction-failure.md)
 
 ## آنچه ساخته شده است (Phase 8)
 
@@ -106,7 +114,7 @@
 
 | مورد | فاز |
 | --- | --- |
-| Saga، Compensation | Phase 9 |
+| YARP، Consul، Redis، MinIO، Elasticsearch | Phase 10–11 |
 | YARP، Consul، Redis، MinIO، Elasticsearch | Phase 10–11 |
 | Observability | Phase 12 |
 | Docker Compose و Kubernetes | Phase 13–14 |
@@ -123,6 +131,6 @@
 
 ## قدم بعدی
 
-Phase 9: Saga و State Machine رزرو. جزئیات: `planning/phase-09-saga.md`.
+Phase 10: Gateway با YARP و Discovery با Consul. جزئیات: `planning/phase-10-gateway-discovery.md`.
 
-بدهی فنی Phase 8 در [planning/phase-08-messaging.md](planning/phase-08-messaging.md) بخش 8 ثبت شده است.
+بدهی فنی Phase 9 در [planning/phase-09-saga.md](planning/phase-09-saga.md) بخش 8 ثبت شده است.

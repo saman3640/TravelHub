@@ -124,6 +124,19 @@
 | فیلتر Idempotent Consumer | `docs/learning/outbox-inbox.md` | `InboxFilter<T>` | ⬜ |
 | Transport حافظه برای تست | `docs/learning/masstransit.md` | `Messaging:Transport = InMemory`، `MessagingTests` | ⬜ |
 
+## Phase 9 — Saga
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Orchestration در برابر Choreography | `docs/learning/saga-pattern.md` | `Reservation.Api/Sagas/ReservationSaga.cs` | ⬜ |
+| State Machine و State | `docs/learning/saga-pattern.md` | `ReservationSaga.cs`، `ReservationSagaState.cs` | ⬜ |
+| Correlation با ReservationId | `docs/learning/saga-pattern.md` | `Event(... CorrelateById)` در `ReservationSaga` | ⬜ |
+| Compensation و Refund | `docs/learning/saga-pattern.md` | `RefundPaymentCommand`، `Compensating` | ⬜ |
+| Timeout با Schedule | `docs/learning/saga-pattern.md` | `Schedule(() => BookingTimeout, ...)` | ⬜ |
+| پیام دیررس و تکراری | `docs/learning/saga-pattern.md` | `Ignore(...)` در `Compensating`، `Confirmed`، `Failed` | ⬜ |
+| سناریوی خطای Provider | `docs/scenarios/distributed-transaction-failure.md` | `ReservationSagaTests` | ⬜ |
+| تست Saga با Test Harness | `docs/learning/saga-pattern.md` | `tests/UnitTests/Reservation.Saga.UnitTests` | ⬜ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
