@@ -20,6 +20,7 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<PaymentAggre
         builder.Property(payment => payment.TenantId).HasColumnName("tenant_id").IsRequired();
         builder.Property(payment => payment.Provider).HasColumnName("provider").HasConversion<string>().HasMaxLength(16).IsRequired();
         builder.Property(payment => payment.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(16).IsRequired();
+        builder.Property(payment => payment.Reference).HasColumnName("reference").HasMaxLength(128);
         builder.Property(payment => payment.ProviderReference).HasColumnName("provider_reference").HasMaxLength(64);
         builder.Property(payment => payment.FailureReason).HasColumnName("failure_reason").HasMaxLength(512);
 

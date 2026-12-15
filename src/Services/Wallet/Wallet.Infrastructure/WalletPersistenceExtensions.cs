@@ -1,3 +1,5 @@
+using BuildingBlocks.Application.Messaging;
+using BuildingBlocks.Messaging.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +24,11 @@ public static class WalletPersistenceExtensions
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         services.AddScoped<IPaymentProvider, SimulatedPaymentProvider>();
+
+        // Outbox: events are written in the same transaction as the aggregate and
+        // published from the table by a background dispatcher.
+        services.AddScoped<IIntegrationEventOutbox, EfOutbox<WalletDbContext>>();
+        services.AddHostedService<OutboxDispatcher<WalletDbContext>>();
 
         return services;
     }

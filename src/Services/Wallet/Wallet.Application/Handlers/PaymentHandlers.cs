@@ -1,6 +1,8 @@
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Contracts;
 using BuildingBlocks.Domain.ValueObjects;
+using TravelHub.Wallet.Domain.Enums;
 using TravelHub.Wallet.Domain.Ids;
 using Wallet.Application.Abstractions;
 using Wallet.Application.Commands;
@@ -14,6 +16,7 @@ public sealed class CreatePaymentHandler(
     IPaymentRepository repository,
     IPaymentProvider provider,
     IIdempotencyStore idempotency,
+    IIntegrationEventOutbox outbox,
     TimeProvider clock) : IRequestHandler<CreatePaymentCommand, PaymentView>
 {
     public Task<PaymentView> HandleAsync(CreatePaymentCommand request, CancellationToken cancellationToken) =>
@@ -28,13 +31,32 @@ public sealed class CreatePaymentHandler(
                     request.TenantId,
                     Money.Of(request.Amount, Currency.From(request.Currency)),
                     request.Provider,
-                    clock);
+                    clock,
+                    request.Reference);
 
                 var result = await provider.ChargeAsync(
                     new PaymentCharge(payment.Id.Value, payment.TenantId, request.Amount, request.Currency),
                     cancellationToken);
 
                 payment.RecordAttempt(result.Succeeded, result.FailureReason, result.ProviderReference, clock);
+
+                if (payment.Status == PaymentStatus.Succeeded)
+                {
+                    // Same SaveChanges as the payment row. The dispatcher publishes it later;
+                    // a broker outage cannot lose the event.
+                    await outbox.EnqueueAsync(
+                        new PaymentCompletedIntegrationEvent(
+                            Guid.NewGuid(),
+                            payment.Id.Value,
+                            payment.TenantId,
+                            payment.Amount.Amount,
+                            payment.Amount.Currency.Code,
+                            payment.Reference,
+                            payment.ProviderReference!,
+                            clock.GetUtcNow()),
+                        cancellationToken);
+                }
+
                 await repository.AddAsync(payment, cancellationToken);
 
                 return PaymentView.From(payment);

@@ -88,6 +88,7 @@ public sealed class CreatePaymentValidator : AbstractValidator<CreatePaymentComm
         RuleFor(command => command.TenantId).NotEmpty();
         RuleFor(command => command.Amount).GreaterThan(0m);
         RuleFor(command => command.Currency).NotEmpty().Length(3);
+        RuleFor(command => command.Reference).MaximumLength(128);
         RuleFor(command => command.Provider).IsInEnum();
     }
 }

@@ -1,3 +1,4 @@
+using BuildingBlocks.Messaging;
 using BuildingBlocks.Security;
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
@@ -20,6 +21,7 @@ builder.Services.AddWalletApplication();
 builder.Services.AddTravelHubSecurity(builder.Configuration);
 builder.Services.AddOpenApi();
 builder.Services.AddGrpc();
+builder.Services.AddTravelHubMessaging(builder.Configuration, _ => { });
 
 var app = builder.Build();
 

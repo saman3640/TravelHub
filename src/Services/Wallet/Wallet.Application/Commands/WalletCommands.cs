@@ -48,5 +48,6 @@ public sealed record CreatePaymentCommand(
     Guid TenantId,
     decimal Amount,
     string Currency,
+    string? Reference = null,
     string? IdempotencyKey = null,
     PaymentProviderKind Provider = PaymentProviderKind.Simulated) : ICommand<PaymentView>;

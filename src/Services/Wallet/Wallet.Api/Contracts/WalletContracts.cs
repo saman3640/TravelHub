@@ -37,8 +37,8 @@ public sealed record ReversalRequest([property: Required, StringLength(128)] str
         new(walletId, Reference, idempotencyKey);
 }
 
-public sealed record CreatePaymentRequest(Guid TenantId, decimal Amount, string Currency)
+public sealed record CreatePaymentRequest(Guid TenantId, decimal Amount, string Currency, string? Reference = null)
 {
     public CreatePaymentCommand ToCommand(string? idempotencyKey) =>
-        new(TenantId, Amount, Currency, idempotencyKey);
+        new(TenantId, Amount, Currency, Reference, idempotencyKey);
 }

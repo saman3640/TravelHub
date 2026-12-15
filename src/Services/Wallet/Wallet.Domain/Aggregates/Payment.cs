@@ -21,12 +21,13 @@ public sealed class Payment : AggregateRoot<PaymentId>
     {
     }
 
-    private Payment(PaymentId id, Guid tenantId, Money amount, PaymentProviderKind provider)
+    private Payment(PaymentId id, Guid tenantId, Money amount, PaymentProviderKind provider, string? reference)
         : base(id)
     {
         TenantId = tenantId;
         Amount = amount;
         Provider = provider;
+        Reference = reference;
         Status = PaymentStatus.Pending;
     }
 
@@ -35,6 +36,9 @@ public sealed class Payment : AggregateRoot<PaymentId>
     public Money Amount { get; private set; } = null!;
 
     public PaymentProviderKind Provider { get; private set; }
+
+    /// <summary>Optional business reference from the caller, for example a reservation code.</summary>
+    public string? Reference { get; private set; }
 
     public PaymentStatus Status { get; private set; }
 
@@ -48,7 +52,8 @@ public sealed class Payment : AggregateRoot<PaymentId>
         Guid tenantId,
         Money amount,
         PaymentProviderKind provider,
-        TimeProvider clock)
+        TimeProvider clock,
+        string? reference = null)
     {
         if (tenantId == Guid.Empty)
         {
@@ -60,7 +65,19 @@ public sealed class Payment : AggregateRoot<PaymentId>
             throw DomainException.Create("payment.amount_not_positive", "The payment amount must be positive.");
         }
 
-        return new Payment(PaymentId.New(), tenantId, Money.Of(amount.Amount, amount.Currency), provider);
+        var normalizedReference = reference?.Trim();
+
+        if (normalizedReference is { Length: > 128 })
+        {
+            throw DomainException.Create("payment.reference_invalid", "The payment reference is too long.");
+        }
+
+        return new Payment(
+            PaymentId.New(),
+            tenantId,
+            Money.Of(amount.Amount, amount.Currency),
+            provider,
+            string.IsNullOrWhiteSpace(normalizedReference) ? null : normalizedReference);
     }
 
     /// <summary>
