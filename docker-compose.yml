@@ -1,15 +1,21 @@
-# Local infrastructure for TravelHub.
-# Start only what you need: docker compose up -d postgres
+# TravelHub local stack. Start everything that is needed for a full booking flow:
+#   docker compose up -d --build
+# Heavy observability tools (Elasticsearch, Kibana, Tempo, Collector, Prometheus, Grafana)
+# sit in the "observability" profile:
+#   docker compose --profile observability up -d
+# Variables have safe local defaults; copy .env.example to .env to change them.
+name: travelhub
+
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17
     container_name: travelhub-postgres
     environment:
       POSTGRES_USER: travelhub
-      POSTGRES_PASSWORD: travelhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-travelhub}
       POSTGRES_DB: travelhub_organization
     ports:
-      - "5432:5432"
+      - "55432:5432"
     volumes:
       - travelhub-postgres-data:/var/lib/postgresql/data
       - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -24,7 +30,7 @@ services:
     container_name: travelhub-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: travelhub
-      RABBITMQ_DEFAULT_PASS: travelhub
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-travelhub}
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -66,8 +72,8 @@ services:
     image: rustfs/rustfs:latest
     container_name: travelhub-rustfs
     environment:
-      RUSTFS_ACCESS_KEY: travelhub
-      RUSTFS_SECRET_KEY: travelhub-secret
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-travelhub}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-travelhub-secret}
       RUSTFS_CONSOLE_ENABLE: "true"
     ports:
       - "9000:9000"
@@ -83,6 +89,7 @@ services:
   elasticsearch:
     image: elasticsearch:8.17.0
     container_name: travelhub-elasticsearch
+    profiles: ["observability"]
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
@@ -90,6 +97,8 @@ services:
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
     ports:
       - "9200:9200"
+    volumes:
+      - travelhub-elasticsearch-data:/usr/share/elasticsearch/data
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
       interval: 10s
@@ -99,6 +108,7 @@ services:
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.115.1
     container_name: travelhub-otel-collector
+    profiles: ["observability"]
     command: ["--config=/etc/otel/config.yaml"]
     volumes:
       - ./deploy/otel/collector-config.yaml:/etc/otel/config.yaml:ro
@@ -109,20 +119,33 @@ services:
     depends_on:
       - tempo
       - elasticsearch
+    healthcheck:
+      # The collector image has no shell or curl; validate checks the mounted config.
+      test: ["CMD", "/otelcol-contrib", "validate", "--config=/etc/otel/config.yaml"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   tempo:
     image: grafana/tempo:2.6.1
     container_name: travelhub-tempo
+    profiles: ["observability"]
     command: ["-config.file=/etc/tempo.yaml"]
     volumes:
       - ./deploy/tempo/tempo.yaml:/etc/tempo.yaml:ro
       - travelhub-tempo-data:/var/tempo
     ports:
       - "13200:3200"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3200/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   prometheus:
     image: prom/prometheus:v3.1.0
     container_name: travelhub-prometheus
+    profiles: ["observability"]
     volumes:
       - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - travelhub-prometheus-data:/prometheus
@@ -130,13 +153,19 @@ services:
       - "9090:9090"
     depends_on:
       - otel-collector
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   grafana:
     image: grafana/grafana:11.4.0
     container_name: travelhub-grafana
+    profiles: ["observability"]
     environment:
       GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
     volumes:
@@ -148,21 +177,194 @@ services:
     depends_on:
       - prometheus
       - tempo
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   kibana:
     image: kibana:8.17.0
     container_name: travelhub-kibana
+    profiles: ["observability"]
     environment:
       ELASTICSEARCH_HOSTS: http://elasticsearch:9200
     ports:
       - "5601:5601"
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:5601/api/status || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  identity:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        PROJECT: src/Services/Identity/Identity.Api/Identity.Api.csproj
+        ASSEMBLY: Identity.Api.dll
+    image: travelhub/identity:local
+    container_name: travelhub-identity
+    environment:
+      Authentication__SigningKey: ${TRAVELHUB_SIGNING_KEY:-dev-only-signing-key-change-me-0123456789abcdef}
+      Identity__DemoPassword: ${TRAVELHUB_DEMO_PASSWORD:-TravelHub!2026}
+      Consul__Enabled: "false"
+      Observability__Enabled: ${OBSERVABILITY_ENABLED:-false}
+      Observability__OtlpEndpoint: http://otel-collector:4317
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  organization:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        PROJECT: src/Services/Organization/Organization.Api/Organization.Api.csproj
+        ASSEMBLY: Organization.Api.dll
+    image: travelhub/organization:local
+    container_name: travelhub-organization
+    environment:
+      ConnectionStrings__Organization: Host=postgres;Port=5432;Database=travelhub_organization;Username=travelhub;Password=${POSTGRES_PASSWORD:-travelhub}
+      Database__MigrateOnStartup: "true"
+      Redis__Enabled: "true"
+      Redis__ConnectionString: redis:6379
+      Authentication__SigningKey: ${TRAVELHUB_SIGNING_KEY:-dev-only-signing-key-change-me-0123456789abcdef}
+      Consul__Enabled: "false"
+      Observability__Enabled: ${OBSERVABILITY_ENABLED:-false}
+      Observability__OtlpEndpoint: http://otel-collector:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  reservation:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        PROJECT: src/Services/Reservation/Reservation.Api/Reservation.Api.csproj
+        ASSEMBLY: Reservation.Api.dll
+    image: travelhub/reservation:local
+    container_name: travelhub-reservation
+    environment:
+      ConnectionStrings__Reservation: Host=postgres;Port=5432;Database=travelhub_reservation;Username=travelhub;Password=${POSTGRES_PASSWORD:-travelhub}
+      Database__MigrateOnStartup: "true"
+      Messaging__Transport: RabbitMq
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: travelhub
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-travelhub}
+      Storage__Enabled: "true"
+      Storage__Endpoint: rustfs:9000
+      Storage__AccessKey: ${RUSTFS_ACCESS_KEY:-travelhub}
+      Storage__SecretKey: ${RUSTFS_SECRET_KEY:-travelhub-secret}
+      Search__Enabled: ${SEARCH_ENABLED:-false}
+      Search__Url: http://elasticsearch:9200
+      Authentication__SigningKey: ${TRAVELHUB_SIGNING_KEY:-dev-only-signing-key-change-me-0123456789abcdef}
+      Consul__Enabled: "false"
+      Observability__Enabled: ${OBSERVABILITY_ENABLED:-false}
+      Observability__OtlpEndpoint: http://otel-collector:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  wallet:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        PROJECT: src/Services/Wallet/Wallet.Api/Wallet.Api.csproj
+        ASSEMBLY: Wallet.Api.dll
+    image: travelhub/wallet:local
+    container_name: travelhub-wallet
+    environment:
+      ConnectionStrings__Wallet: Host=postgres;Port=5432;Database=travelhub_wallet;Username=travelhub;Password=${POSTGRES_PASSWORD:-travelhub}
+      Database__MigrateOnStartup: "true"
+      Messaging__Transport: RabbitMq
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: travelhub
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-travelhub}
+      Authentication__SigningKey: ${TRAVELHUB_SIGNING_KEY:-dev-only-signing-key-change-me-0123456789abcdef}
+      Consul__Enabled: "false"
+      Observability__Enabled: ${OBSERVABILITY_ENABLED:-false}
+      Observability__OtlpEndpoint: http://otel-collector:4317
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        PROJECT: src/Gateway/TravelHub.Gateway/TravelHub.Gateway.csproj
+        ASSEMBLY: TravelHub.Gateway.dll
+    image: travelhub/gateway:local
+    container_name: travelhub-gateway
+    environment:
+      Gateway__ConsulEnabled: "false"
+      Gateway__StaticDestinations__identity__0: http://identity:8080
+      Gateway__StaticDestinations__organization__0: http://organization:8080
+      Gateway__StaticDestinations__reservation__0: http://reservation:8080
+      Gateway__StaticDestinations__wallet__0: http://wallet:8080
+      Observability__Enabled: ${OBSERVABILITY_ENABLED:-false}
+      Observability__OtlpEndpoint: http://otel-collector:4317
+    ports:
+      - "18088:8080"
+    depends_on:
+      identity:
+        condition: service_healthy
+      organization:
+        condition: service_healthy
+      reservation:
+        condition: service_healthy
+      wallet:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
 
 volumes:
   travelhub-postgres-data:
   travelhub-rabbitmq-data:
   travelhub-rustfs-data:
+  travelhub-elasticsearch-data:
   travelhub-tempo-data:
   travelhub-prometheus-data:
   travelhub-grafana-data:
