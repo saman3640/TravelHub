@@ -36,6 +36,18 @@ services:
       timeout: 5s
       retries: 12
 
+  consul:
+    image: hashicorp/consul:1.21
+    container_name: travelhub-consul
+    command: agent -dev -client=0.0.0.0 -ui
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
 volumes:
   travelhub-postgres-data:
   travelhub-rabbitmq-data:
