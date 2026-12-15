@@ -1,0 +1,18 @@
+# Keep the Docker build context small and cache-friendly.
+**/bin/
+**/obj/
+.git/
+.gitignore
+.vs/
+.idea/
+.vscode/
+**/*.user
+**/node_modules/
+docs/
+planning/
+tests/
+deploy/postgres/
+*.md
+.env
+.env.*
+!.env.example

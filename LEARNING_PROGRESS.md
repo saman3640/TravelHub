@@ -189,7 +189,7 @@
 | 8 | RabbitMQ، Exchange، Queue، Retry، DLQ، Outbox، Inbox |
 | 9 | Saga، State Machine، Compensation، Eventual Consistency |
 | 10 | YARP، Consul، Health Check، Load Balancing |
-| 13 | Dockerfile چندمرحله‌ای، Compose، Health Check، Volume |
+| 13 | Dockerfile چندمرحله‌ای، Compose، Health Check، Volume | ✅
 | 14 | Pod، Deployment، Service، ConfigMap، Secret، Ingress، HPA |
 | 15 | استراتژی تست، Testcontainers، Contract Test، GitLab CI |
 | 16 | Blazor Web App، اتصال به API |

@@ -6,7 +6,7 @@
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 13 — Docker Compose (شروع نشده) |
+| فاز جاری | Phase 13 — Docker Compose (تمام شده) |
 | فازهای کامل‌شده | Phase 0 تا Phase 12 |
 | سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) |
 | پروژه‌های Solution | 34 (11 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
@@ -23,11 +23,18 @@
 | Docker | 29.9.3 (Docker Desktop) | ✅ |
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
-| PostgreSQL | کلاستر موقت روی پورت 55433 برای تست‌ها اجرا شد | ✅ (تست) |
+| PostgreSQL | کلاستر موقت روی پورت 55433 برای تست‌ها اجرا شد + Compose Container روی 55432 | ✅ |
 | PostgreSQL 18 محلی | سرویس `postgresql-x64-18` روی 5432 فعال (رمز در مخزن ثبت نمی‌شود) | ✅ |
 | SQL Server محلی | سرویس `MSSQLSERVER` و `MSSQL$SQLEXPRESS` فعال، `sqlcmd` در دسترس (رمز در مخزن ثبت نمی‌شود) | ✅ |
 | Redis / RustFS / Elasticsearch (Docker) | در حال اجرا روی 6379، 9000، 9200 | ✅ |
 | Observability Stack (Docker) | Collector 4317/8889، Tempo 13200، Prometheus 9090، Grafana 3000، Kibana 5601 | ✅ |
+
+## آنچه ساخته شده است (Phase 13)
+- `deploy/docker/Dockerfile`: multi-stage build، `USER $APP_UID`، curl برای healthcheck
+- `docker-compose.yml`: 13 سرویس، Profile `observability`، migrate-on-startup در 5 API، env `Gateway__StaticDestinations__<svc>__0`
+- Scenario 1 و 2 از 바깥 اجرای شد (`SCENARIO1_OK`, `SCENARIO2_OK`)
+- Image sizes: gateway 356MB، identity 362MB، organization 374MB، wallet 381MB، reservation 383MB
+- 139	test سبز (Unit 82 + Integration 57)」
 
 ## آنچه ساخته شده است (Phase 12)
 
