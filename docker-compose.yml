@@ -60,30 +60,33 @@ services:
       timeout: 3s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    container_name: travelhub-minio
-    command: server /data --console-address ":9001"
+  # MinIO stopped publishing community images in 2026. RustFS is an open-source
+  # S3-compatible server (same API and ports) and works with the MinIO SDK in the code.
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: travelhub-rustfs
     environment:
-      MINIO_ROOT_USER: travelhub
-      MINIO_ROOT_PASSWORD: travelhub-secret
+      RUSTFS_ACCESS_KEY: travelhub
+      RUSTFS_SECRET_KEY: travelhub-secret
+      RUSTFS_CONSOLE_ENABLE: "true"
     ports:
       - "9000:9000"
       - "9001:9001"
     volumes:
-      - travelhub-minio-data:/data
+      - travelhub-rustfs-data:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 12
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    image: elasticsearch:8.17.0
     container_name: travelhub-elasticsearch
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
+      xpack.security.http.ssl.enabled: "false"
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
     ports:
       - "9200:9200"
@@ -96,4 +99,4 @@ services:
 volumes:
   travelhub-postgres-data:
   travelhub-rabbitmq-data:
-  travelhub-minio-data:
+  travelhub-rustfs-data:

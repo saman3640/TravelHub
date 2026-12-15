@@ -45,9 +45,13 @@
 - `DocumentRulesTests`: نوع مجاز، exe رد، فایل خالی، حجم زیاد، ساخت کلید.
 - `MinioDocumentStorageTests`: Presigned URL شامل `X-Amz-Expires=300` و `X-Amz-Signature` است و Secret در آن نیست؛ آپلود نوع غیرمجاز قبل از هر تماس ذخیره‌سازی رد می‌شود.
 - `ReservationDocumentsTests` (یکپارچه، `FakeDocumentStorage`): آپلود PDF → `201` با کلید زیر Tenant؛ آپلود exe → `400 document.type_not_allowed`؛ Tenant دیگر → `404`؛ مالک → URL امضاشده.
-- آپلود واقعی به MinIO اجرا نشد چون Docker Hub در این محیط مسدود است.
+- تست واقعی با `TRAVELHUB_TEST_MINIO=localhost:9000` روی RustFS اجرا شد: آپلود PDF، Presigned URL با `X-Amz-Expires=120` و دانلود با همان محتوا.
 
-## ۷. تمرین
+## ۷. وضعیت Image در ۲۰۲۶
+
+MinIO انتشار Image جامعه‌ی خود را متوقف کرد و `minio/minio` از Docker Hub حذف شد. چون کد فقط پروتکل S3 را می‌شناسد، `docker-compose.yml` به‌جای آن `rustfs/rustfs` را اجرا می‌کند (S3 سازگار، متن‌باز) و SDK همان `Minio` 7.0.0 مانده است. تست واقعی `RealInfrastructureTests` آپلود PDF، ساخت Presigned URL و دانلود همان بایت‌ها را روی RustFS تأیید کرد.
+
+## ۸. تمرین
 
 1. `docker compose up -d minio`، `Storage:Enabled=true` را روشن کن و در کنسول `http://localhost:9001` (کاربر `travelhub` / رمز `travelhub-secret`) فایل آپلودشده را ببین.
 2. URL را بعد از ۵ دقیقه باز کن تا انقضا را ببینی.

@@ -40,7 +40,7 @@
 
 - `CacheServiceTests` با `MemoryDistributedCache` واقعی: Miss → Factory یک بار، Hit → Factory دیگر اجرا نمی‌شود، Remove → Factory دوباره، ۱۲ فراخوانی هم‌زمان → Factory فقط یک بار، کش خراب → Miss/بدون استثنا، ثبت DI با `Redis:Enabled=false`.
 - تست یکپارچه `OrganizationApiTests`: ساخت GSA و Tenant → Activate → GET (کش می‌شود، Active) → Suspend → GET (باید Suspended باشد). اگر Invalidation حذف شود این تست قرمز می‌شود.
-- تست با Redis واقعی اجرا نشد چون Docker Hub در این محیط مسدود است؛ `docker compose up -d redis` روی ماشین با دسترسی Docker همین تست‌ها را با Redis واقعی اجرا می‌کند (کافی است `Redis:Enabled=true` شود).
+- تست واقعی `RealInfrastructureTests` با `TRAVELHUB_TEST_REDIS=localhost:6379` روی Redis 7 اجرا شد: Get (Miss)، Set، Get (Hit) و Remove (Miss) با `AddStackExchangeRedisCache` واقعی.
 
 ## ۷. تمرین
 

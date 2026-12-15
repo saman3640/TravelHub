@@ -11,7 +11,7 @@
 | سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) |
 | پروژه‌های Solution | 33 (10 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (134 تست، 54 تای آن روی PostgreSQL) |
+| Unit + Integration Test | موفق (137 تست، 54 روی PostgreSQL و 3 روی Redis/RustFS/Elasticsearch واقعی) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -24,7 +24,7 @@
 | Docker Compose | v5.7.1 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL | کلاستر موقت روی پورت 55433 برای تست‌ها اجرا شد | ✅ (تست) |
-| Docker Hub (Redis/MinIO/Elasticsearch/Consul/RabbitMQ) | در این محیط مسدود (403) | ⛔ |
+| Redis / RustFS / Elasticsearch (Docker) | در حال اجرا روی 6379، 9000، 9200 | ✅ |
 
 ## آنچه ساخته شده است (Phase 11)
 
@@ -33,7 +33,8 @@
 - `BuildingBlocks.Storage`: `MinioDocumentStorage` با SDK رسمی MinIO 7.0.0، Bucket خصوصی `visa-documents`، Presigned URL با انقضای ۵ دقیقه و قوانین `DocumentRules` (PDF/JPEG/PNG، حداکثر ۵MB).
 - دو Endpoint سند ویزا در `Reservation.Api` با کنترل دسترسی و محدوده‌ی Tenant؛ `503 storage.disabled` وقتی Storage خاموش است.
 - `BuildingBlocks.Search` + `ElasticsearchReservationSearchIndex` با HttpClient خام: Index/Delete Best-Effort بعد از Create/Confirm/Cancel/Fail و در دو Consumer؛ `GET /api/reservations/search?q=&tenantId=` با فیلتر Tenant و `multi_match`.
-- سرویس‌های `redis`، `minio` و `elasticsearch` در `docker-compose.yml`؛ ۲۱ تست واحد جدید BuildingBlocks و ۵ تست یکپارچه جدید.
+- سرویس‌های `redis`، `rustfs` (S3 سازگار؛ جایگزین Image حذف‌شده‌ی MinIO) و `elasticsearch` 8.17.0 در `docker-compose.yml`؛ ۲۱ تست واحد جدید BuildingBlocks، ۵ تست یکپارچه و ۳ تست واقعی روی سرویس‌های Docker.
+- Index جست‌وجو با Mapping صریح (`tenantId` به‌صورت `keyword`) ساخته می‌شود؛ بدون آن فیلتر Tenant روی Elasticsearch واقعی کار نمی‌کرد.
 - [redis-caching.md](docs/learning/redis-caching.md)، [dragonfly.md](docs/learning/dragonfly.md)، [minio-object-storage.md](docs/learning/minio-object-storage.md)، [elasticsearch.md](docs/learning/elasticsearch.md)
 
 ## آنچه ساخته شده است (Phase 10)

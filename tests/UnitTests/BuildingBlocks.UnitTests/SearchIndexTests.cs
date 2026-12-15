@@ -27,17 +27,23 @@ public sealed class ElasticsearchReservationSearchIndexTests
             NullLogger<ElasticsearchReservationSearchIndex>.Instance);
 
     [Fact]
-    public async Task Given_a_reservation_When_indexed_Then_it_puts_the_document_with_refresh()
+    public async Task Given_a_reservation_When_indexed_Then_the_index_is_created_once_and_the_document_is_put_with_refresh()
     {
         var handler = new StubHandler(HttpStatusCode.Created, "{\"result\":\"created\"}");
         var index = CreateIndex(handler);
 
         await index.IndexAsync(Sample, CancellationToken.None);
+        await index.IndexAsync(Sample with { Status = "Confirmed" }, CancellationToken.None);
 
-        Assert.Equal(HttpMethod.Put, handler.LastRequest!.Method);
-        Assert.Equal($"/reservations/_doc/{Sample.Id}?refresh=true", handler.LastRequest.RequestUri!.PathAndQuery);
-        Assert.Contains("\"code\":\"RES-100\"", handler.LastBody, StringComparison.Ordinal);
-        Assert.Contains("\"tenantId\":\"22222222-2222-2222-2222-222222222222\"", handler.LastBody, StringComparison.Ordinal);
+        Assert.Equal(3, handler.Requests.Count);
+        Assert.Equal(HttpMethod.Put, handler.Requests[0].Method);
+        Assert.Equal("/reservations", handler.Requests[0].Uri!.AbsolutePath);
+        Assert.Contains("\"tenantId\":{\"type\":\"keyword\"}", handler.Requests[0].Body, StringComparison.Ordinal);
+        Assert.Equal($"/reservations/_doc/{Sample.Id}?refresh=true", handler.Requests[1].Uri!.PathAndQuery);
+        Assert.Contains("\"code\":\"RES-100\"", handler.Requests[1].Body, StringComparison.Ordinal);
+        Assert.Contains("\"tenantId\":\"22222222-2222-2222-2222-222222222222\"", handler.Requests[1].Body, StringComparison.Ordinal);
+        Assert.Equal($"/reservations/_doc/{Sample.Id}?refresh=true", handler.Requests[2].Uri!.PathAndQuery);
+        Assert.Contains("\"status\":\"Confirmed\"", handler.Requests[2].Body, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -88,8 +94,8 @@ public sealed class ElasticsearchReservationSearchIndexTests
         var results = await index.SearchAsync(Sample.TenantId, "RES-100", CancellationToken.None);
 
         Assert.Equal(HttpMethod.Post, handler.LastRequest!.Method);
-        Assert.Equal("/reservations/_search", handler.LastRequest.RequestUri!.AbsolutePath);
-        using var body = JsonDocument.Parse(handler.LastBody);
+        Assert.Equal("/reservations/_search", handler.LastRequest.Uri!.AbsolutePath);
+        using var body = JsonDocument.Parse(handler.LastRequest.Body);
         var boolean = body.RootElement.GetProperty("query").GetProperty("bool");
         Assert.Equal(Sample.TenantId, boolean.GetProperty("filter")[0].GetProperty("term").GetProperty("tenantId").GetGuid());
         var multiMatch = boolean.GetProperty("must")[0].GetProperty("multi_match");
@@ -109,9 +115,11 @@ public sealed class ElasticsearchReservationSearchIndexTests
         var results = await index.SearchAsync(Sample.TenantId, null, CancellationToken.None);
 
         Assert.Empty(results);
-        using var body = JsonDocument.Parse(handler.LastBody);
+        using var body = JsonDocument.Parse(handler.LastRequest!.Body);
         Assert.True(body.RootElement.GetProperty("query").GetProperty("bool").GetProperty("must")[0].TryGetProperty("match_all", out _));
     }
+
+    private sealed record RecordedRequest(HttpMethod Method, Uri Uri, string Body);
 
     private sealed class StubHandler : HttpMessageHandler
     {
@@ -127,18 +135,27 @@ public sealed class ElasticsearchReservationSearchIndexTests
 
         public StubHandler(Exception exception) => _exception = exception;
 
-        public HttpRequestMessage? LastRequest { get; private set; }
+        public List<RecordedRequest> Requests { get; } = [];
 
-        public string LastBody { get; private set; } = string.Empty;
+        public RecordedRequest? LastRequest => Requests.Count == 0 ? null : Requests[^1];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            LastRequest = request;
-            LastBody = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+            var body = request.Content is null ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken);
+            Requests.Add(new RecordedRequest(request.Method, request.RequestUri!, body));
 
             if (_exception is not null)
             {
                 throw _exception;
+            }
+
+            // Creating the index answers 200; every other request uses the configured answer.
+            if (request.Method == HttpMethod.Put && request.RequestUri!.AbsolutePath == "/reservations")
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent("{\"acknowledged\":true}", Encoding.UTF8, "application/json"),
+                };
             }
 
             return new HttpResponseMessage(_status!.Value)

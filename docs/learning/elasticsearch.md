@@ -37,7 +37,8 @@
 
 ## ۵. Index و Refresh
 
-- در این فاز Index با درخواست مستقیم ساخته می‌شود؛ `?refresh=true` باعث می‌شود سند بلافاصله قابل جست‌وجو باشد (در تولید معمولاً Refresh را به Elasticsearch می‌سپاریم).
+- `EnsureIndexAsync` یک بار Index را با Mapping صریح می‌سازد: `tenantId`، `id`، `status`، `currency` به‌صورت `keyword` و `code` و `customerEmail` به‌صورت `text` با زیرفیلد `keyword` و `totalAmount` به‌صورت `double`. بدون این Mapping، Elasticsearch فیلد `tenantId` را `text` می‌ساخت و GUID در تکه‌ها شکسته می‌شد و فیلتر Tenant هیچ نتیجه‌ای نمی‌داد؛ تست واقعی همین را نشان داد. پاسخ `400` یعنی Index از قبل وجود دارد.
+- `?refresh=true` باعث می‌شود سند بلافاصله قابل جست‌وجو باشد (در تولید معمولاً Refresh را به Elasticsearch می‌سپاریم).
 - Queryها `size=20` ثابت دارند؛ صفحه‌بندی و `sort` به فاز بعد موکول شد.
 
 ## ۶. تست
@@ -49,7 +50,7 @@
 - Search → `POST /reservations/_search` با فیلتر Tenant و `multi_match` روی `code^3` و `customerEmail`؛ پاسخ سند را برمی‌گرداند.
 - `q` خالی → `match_all` داخل فیلتر Tenant.
 
-Elasticsearch واقعی اجرا نشد چون Docker Hub در این محیط مسدود است.
+- تست واقعی `RealInfrastructureTests` با `TRAVELHUB_TEST_ELASTICSEARCH=http://localhost:9200` روی Elasticsearch 8.17.0 اجرا شد: Index دو سند از دو Tenant، فیلتر Tenant، جست‌وجوی متنی، به‌روزرسانی وضعیت و حذف سند.
 
 ## ۷. تمرین
 

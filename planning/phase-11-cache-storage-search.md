@@ -1,6 +1,6 @@
 # Phase 11 — Cache, Storage & Search
 
-**وضعیت:** ✅ کامل (با بدهی‌های ثبت‌شده)
+**وضعیت:** ✅ کامل — با سرویس‌های واقعی Docker تست شد (با بدهی‌های ثبت‌شده)
 **پیش‌نیاز:** Phase 4 و Phase 10
 **تاریخ:** 2026-12-15
 
@@ -20,9 +20,9 @@ Cache Aside، TTL، Invalidation، Cache Stampede، ذخیره‌سازی شیء
 2. **Cache Aside + Invalidation صریح.** `GetTenantHandler` از `GetOrSetAsync` با TTL ۵ دقیقه استفاده می‌کند. چهار هندلر نوشتن (Activate/Suspend/Reactivate/AddUser) بعد از `SaveChanges` کلید `tenant:{id}` را حذف می‌کنند.
 3. **Cache Stampede.** `GetOrSetAsync` برای هر کلید یک `SemaphoreSlim` دارد و بعد از گرفتن قفل دوباره کش را بررسی می‌کند. قفل درون‌پردازشی است (بدهی ثبت‌شده).
 4. **خطای کش کشنده نیست.** استثنای Redis در Get/Set/Remove گرفته و به‌صورت Miss/Warning رفتار می‌شود.
-5. **MinIO با SDK رسمی `Minio` 7.0.0 (Apache-2.0).** `BuildingBlocks.Storage` با `IDocumentStorage` و `MinioDocumentStorage`: Bucket خصوصی `visa-documents`، Presign با انقضای ۳۰۰ ثانیه، ساخت Bucket در اولین آپلود، `WithRegion` برای Presign بدون تماس شبکه.
+5. **MinIO SDK رسمی `Minio` 7.0.0 (Apache-2.0) روی هر S3 سازگار.** `BuildingBlocks.Storage` با `IDocumentStorage` و `MinioDocumentStorage`: Bucket خصوصی `visa-documents`، Presign با انقضای ۳۰۰ ثانیه، ساخت Bucket در اولین آپلود، `WithRegion` برای Presign بدون تماس شبکه. Image رسمی جامعه‌ی MinIO در ۲۰۲۶ از Docker Hub حذف شد؛ در Compose به‌جای آن `rustfs/rustfs` (متن‌باز و S3 سازگار) آمده و کد و SDK هیچ تغییری لازم نداشت.
 6. **قوانین فایل در `DocumentRules`:** PDF/JPEG/PNG، حداکثر ۵MB، فایل خالی رد؛ کلید `tenant/{tenantId}/reservation/{reservationId}/{documentId}` ساخته می‌شود (نام فایل کاربر هرگز وارد کلید نمی‌شود). Endpointها: `POST /api/reservations/{id}/documents` (نیاز `ReservationCreate`) و `GET /api/reservations/{id}/documents/{documentId}` (نیاز `ReservationRead`)؛ ابتدا `GetReservationQuery` با محدوده‌ی Tenant اجرا می‌شود. با `Storage:Enabled=false` پاسخ `503 storage.disabled` است.
-7. **Elasticsearch با HttpClient خام.** بدون کلاینت رسمی (Elastic License/SSPL)؛ `ElasticsearchReservationSearchIndex` در `Reservation.Infrastructure/Search` با `SearchOptions` از `BuildingBlocks.Search`. سند `ReservationSearchDocument` در `BuildingBlocks.Contracts`. `Search:Enabled=false` پیش‌فرض → `NullReservationSearchIndex`.
+7. **Elasticsearch با HttpClient خام.** بدون کلاینت رسمی (Elastic License/SSPL)؛ `ElasticsearchReservationSearchIndex` در `Reservation.Infrastructure/Search` با `SearchOptions` از `BuildingBlocks.Search`. سند `ReservationSearchDocument` در `BuildingBlocks.Contracts`. `Search:Enabled=false` پیش‌فرض → `NullReservationSearchIndex`. Index با Mapping صریح (فیلد `tenantId` به‌صورت `keyword`) یک بار ساخته می‌شود؛ بدون آن Dynamic Mapping GUID را تکه‌تکه می‌کرد و فیلتر Tenant کار نمی‌کرد.
 8. **Index کردن Best-Effort.** Index/Delete خطا را لاگ می‌کند و تغییر رزرو را نمی‌شکند. Index پس از Create/Confirm/Cancel/Fail و در `PaymentCompletedConsumer` و `ReservationSagaOutcomeConsumer` به‌روز می‌شود.
 9. **جست‌وجو با فیلتر Tenant.** `GET /api/reservations/search?q=&tenantId=` → `SearchReservationsQuery`؛ Query بدنه `bool` با `filter: term tenantId` و `must: multi_match (code^3, customerEmail)` یا `match_all` برای متن خالی؛ `size=20`.
 10. **Dragonfly کد جدا ندارد.** پروتکلش سازگار با Redis است؛ مستند `docs/learning/dragonfly.md` توضیح می‌دهد که با عوض کردن Image در Compose بدون تغییر کد کار می‌کند.
@@ -52,9 +52,9 @@ Cache Aside، TTL، Invalidation، Cache Stampede، ذخیره‌سازی شیء
 
 ### زیرساخت و تست
 
-- `docker-compose.yml`: سرویس‌های `redis`، `minio` (Console روی 9001) و `elasticsearch` (single-node، بدون Security) + Volume `travelhub-minio-data`.
-- `tests/UnitTests/BuildingBlocks.UnitTests`: `CacheAndStorageTests.cs` (۵ تست Cache، ۸ تست DocumentRules، ۲ تست MinIO) و `SearchIndexTests.cs` (۵ تست Elasticsearch با Handler ساختگی).
-- `tests/IntegrationTests/TravelHub.Api.IntegrationTests`: `ReservationDocumentsTests.cs` با `FakeDocumentStorage` (۴ تست) و تست Cache Invalidation در `ApiIntegrationTests.cs`.
+- `docker-compose.yml`: سرویس‌های `redis` (6379)، `rustfs` (S3 روی 9000، Console روی 9001) و `elasticsearch` 8.17.0 (single-node، بدون Security) + Volume `travelhub-rustfs-data`. هر سه سرویس بالا آمدند و Health Check آن‌ها سبز شد.
+- `tests/UnitTests/BuildingBlocks.UnitTests`: `CacheAndStorageTests.cs` (۵ تست Cache، ۸ تست DocumentRules، ۲ تست MinIO) و `SearchIndexTests.cs` (۵ تست Elasticsearch با Handler ساختگی، شامل ساخت Index با Mapping).
+- `tests/IntegrationTests/TravelHub.Api.IntegrationTests`: `ReservationDocumentsTests.cs` با `FakeDocumentStorage` (۴ تست)، تست Cache Invalidation در `ApiIntegrationTests.cs` و `RealInfrastructureTests.cs` با سه تست روی سرویس‌های واقعی (وقتی Env تنظیم باشد): Redis، آپلود/دانلود Presigned روی RustFS و Index/Search/Update/Delete روی Elasticsearch.
 
 ## 5. دستورها و نتیجه Build/Test
 
@@ -62,14 +62,18 @@ Cache Aside، TTL، Invalidation، Cache Stampede، ذخیره‌سازی شیء
 dotnet build TravelHub.sln -v q --nologo     # Build succeeded، 0 Warning
 
 TRAVELHUB_TEST_DB="Host=127.0.0.1;Port=55433;Database=travelhub_test;Username=travelhub" \
+TRAVELHUB_TEST_REDIS="localhost:6379" \
+TRAVELHUB_TEST_MINIO="localhost:9000" \
+TRAVELHUB_TEST_ELASTICSEARCH="http://localhost:9200" \
   dotnet test TravelHub.sln --no-build --nologo -v q
 ```
 
-نتیجه: **۱۳۴ تست سبز** — Unit: 80، Integration: 54.
+نتیجه: **۱۳۷ تست سبز** — Unit: 80، Integration: 57 (۳ تست روی Redis، RustFS و Elasticsearch واقعی).
 
 اشتباه‌های میانه‌ی کار:
 
 1. `MinioDocumentStorage` هشدار CA1001 داشت (`SemaphoreSlim` Dispose نمی‌شد)؛ `IDisposable` پیاده شد.
+1. Image رسمی `minio/minio` از Docker Hub حذف شده بود و `docker.elastic.co` در دسترس نبود؛ Elasticsearch از Image رسمی Docker Hub (`elasticsearch:8.17.0`) و ذخیره‌سازی شیء با `rustfs/rustfs` (S3 سازگار با MinIO SDK) راه‌اندازی شد. تست واقعی Elasticsearch نشان داد بدون Mapping صریح (`tenantId` به‌صورت `keyword`) فیلتر Tenant کار نمی‌کند؛ `EnsureIndexAsync` اضافه شد.
 2. `Reservation.Infrastructure` به `Microsoft.Extensions.Configuration.Binder` (برای `Get<T>`) و `Microsoft.Extensions.Http` (برای `AddHttpClient`) نیاز داشت؛ به `Directory.Packages.props` اضافه شدند.
 3. CA1859 در `DocumentEndpoints.StorageDisabled` → نوع بازگشتی `ProblemHttpResult`.
 4. CA2016 در تست Stampede (توکن به `Task.Delay`) و CS8618 در Handler تست.
@@ -83,6 +87,7 @@ TRAVELHUB_TEST_DB="Host=127.0.0.1;Port=55433;Database=travelhub_test;Username=tr
 | `feat(search): add elasticsearch reservation index and search endpoint` | BuildingBlocks.Search + Reservation search |
 | `test(phase-11): cover cache, document rules, minio presign and search index` | تست‌ها |
 | `docs(phase-11): add caching, minio and elasticsearch guides with phase report` | مستندات + گزارش |
+| `fix(search): create index mapping and verify real infra tests` | Mapping صریح Index، جایگزینی RustFS در Compose، سه تست واقعی |
 
 ## 7. مستندات آموزشی
 
@@ -93,11 +98,11 @@ TRAVELHUB_TEST_DB="Host=127.0.0.1;Port=55433;Database=travelhub_test;Username=tr
 
 ## 8. بدهی فنی
 
-1. **اجرای واقعی Redis/MinIO/Elasticsearch تست نشد:** Docker Hub در این محیط مسدود است. تست‌ها با `MemoryDistributedCache`، `FakeDocumentStorage` و `HttpMessageHandler` ساختگی اجرا شدند؛ کد واقعی کلاس‌ها پوشش دارد.
+1. **~~اجرای واقعی Redis/MinIO/Elasticsearch~~ انجام شد:** Docker Desktop در دسترس قرار گرفت. Redis 7، RustFS (S3 سازگار، جایگزین Image حذف‌شده‌ی MinIO) و Elasticsearch 8.17.0 با Compose بالا آمدند و سه تست در `RealInfrastructureTests` روی آن‌ها سبز شد. تست‌های API همچنان با `FakeDocumentStorage` اجرا می‌شوند تا به سرویس بیرونی وابسته نباشند.
 2. **قفل Stampede درون‌پردازشی است:** چند Instance ممکن است هم‌زمان Factory را اجرا کنند؛ قفل توزیع‌شده (Redlock یا `SET NX PX`) اضافه نشده.
 3. **Cache Invalidation فقط per-key است:** لیست Tenantها کش نمی‌شود؛ اگر بعداً کش شود باید Invalidation لیست هم اضافه شود.
 4. **Index جست‌وجو Best-Effort است:** بدون Outbox/Retry؛ اگر Elasticsearch قطع باشد Index عقب می‌ماند. راه‌حل کامل: انتشار رویداد از Outbox و Consumer ایندکس‌کننده با Retry.
-5. **Index ساخته نمی‌شود:** Mapping/Index در استارتاپ یا Migration ساخته نمی‌شود؛ در محیط واقعی باید یک بار با Mapping مناسب (فیلد `tenantId` به‌صورت `keyword`) ساخته شود.
+5. **Index فقط با اولین Index کردن ساخته می‌شود:** `EnsureIndexAsync` یک بار Index را با Mapping صریح می‌سازد؛ ساخت Index به‌صورت Migration/Startup جداگانه (با تحلیل‌گر فارسی و Synonym) انجام نشده است.
 6. **`size=20` بدون صفحه‌بندی و Sort** در جست‌وجو.
 7. **مدارک ویزا Metadata در دیتابیس ندارند:** فقط در MinIO هستند؛ اگر نیاز به لیست مدارک هر رزرو باشد، جدول Metadata لازم است.
 8. **`Storage:Enabled=false` در `appsettings`** یعنی در Compose هم باید با Env روشن شود.
