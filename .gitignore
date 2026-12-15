@@ -26,3 +26,6 @@ secrets/
 ## Local infrastructure data
 deploy/compose/data/
 *.log
+
+## Local agent workspace (not part of the product)
+.workbuddy-ai/
