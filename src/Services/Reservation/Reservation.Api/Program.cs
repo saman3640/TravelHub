@@ -1,9 +1,11 @@
 using BuildingBlocks.Messaging;
 using BuildingBlocks.Security;
+using MassTransit;
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
 using Reservation.Api.Endpoints;
 using Reservation.Api.Messaging;
+using Reservation.Api.Sagas;
 using Reservation.Api.Realtime;
 using Reservation.Application.Abstractions;
 using Reservation.Application;
@@ -25,6 +27,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddTravelHubMessaging(builder.Configuration, bus =>
 {
     bus.AddConsumer<PaymentCompletedConsumer>();
+    bus.AddConsumer<ReservationSagaOutcomeConsumer>();
+    bus.AddSagaStateMachine<ReservationSaga, ReservationSagaState>().InMemoryRepository();
 });
 
 var app = builder.Build();

@@ -17,6 +17,7 @@
     <!-- MassTransit 8.x is the last line under Apache-2.0; v9 is commercial. See ADR-004. -->
     <PackageVersion Include="MassTransit" Version="8.5.12" />
     <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.12" />
+    <PackageVersion Include="MassTransit.TestFramework" Version="8.5.12" />
   </ItemGroup>
 
   <ItemGroup Label="Web">
