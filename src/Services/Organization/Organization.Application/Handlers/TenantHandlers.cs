@@ -1,5 +1,6 @@
 using BuildingBlocks.Application.Messaging;
 using BuildingBlocks.Application.Paging;
+using BuildingBlocks.Caching;
 using Organization.Application.Abstractions;
 using Organization.Application.Commands;
 using Organization.Application.Queries;
@@ -32,7 +33,7 @@ public sealed class CreateTenantHandler(
     }
 }
 
-public sealed class ActivateTenantHandler(ITenantRepository repository, TimeProvider clock)
+public sealed class ActivateTenantHandler(ITenantRepository repository, ICacheService cache, TimeProvider clock)
     : IRequestHandler<ActivateTenantCommand, TenantView>
 {
     public async Task<TenantView> HandleAsync(ActivateTenantCommand request, CancellationToken cancellationToken)
@@ -41,12 +42,13 @@ public sealed class ActivateTenantHandler(ITenantRepository repository, TimeProv
         tenant.Activate(clock);
 
         await repository.SaveChangesAsync(cancellationToken);
+        await cache.RemoveAsync(CacheKeys.Tenant(tenant.Id.Value), cancellationToken);
 
         return TenantView.From(tenant);
     }
 }
 
-public sealed class SuspendTenantHandler(ITenantRepository repository, TimeProvider clock)
+public sealed class SuspendTenantHandler(ITenantRepository repository, ICacheService cache, TimeProvider clock)
     : IRequestHandler<SuspendTenantCommand, TenantView>
 {
     public async Task<TenantView> HandleAsync(SuspendTenantCommand request, CancellationToken cancellationToken)
@@ -55,12 +57,13 @@ public sealed class SuspendTenantHandler(ITenantRepository repository, TimeProvi
         tenant.Suspend(request.Reason, clock);
 
         await repository.SaveChangesAsync(cancellationToken);
+        await cache.RemoveAsync(CacheKeys.Tenant(tenant.Id.Value), cancellationToken);
 
         return TenantView.From(tenant);
     }
 }
 
-public sealed class ReactivateTenantHandler(ITenantRepository repository, TimeProvider clock)
+public sealed class ReactivateTenantHandler(ITenantRepository repository, ICacheService cache, TimeProvider clock)
     : IRequestHandler<ReactivateTenantCommand, TenantView>
 {
     public async Task<TenantView> HandleAsync(ReactivateTenantCommand request, CancellationToken cancellationToken)
@@ -69,12 +72,13 @@ public sealed class ReactivateTenantHandler(ITenantRepository repository, TimePr
         tenant.Reactivate(clock);
 
         await repository.SaveChangesAsync(cancellationToken);
+        await cache.RemoveAsync(CacheKeys.Tenant(tenant.Id.Value), cancellationToken);
 
         return TenantView.From(tenant);
     }
 }
 
-public sealed class AddTenantUserHandler(ITenantRepository repository)
+public sealed class AddTenantUserHandler(ITenantRepository repository, ICacheService cache)
     : IRequestHandler<AddTenantUserCommand, OrganizationUserView>
 {
     public async Task<OrganizationUserView> HandleAsync(AddTenantUserCommand request, CancellationToken cancellationToken)
@@ -83,15 +87,31 @@ public sealed class AddTenantUserHandler(ITenantRepository repository)
         var user = tenant.AddUser(request.Email, request.DisplayName);
 
         await repository.SaveChangesAsync(cancellationToken);
+        await cache.RemoveAsync(CacheKeys.Tenant(tenant.Id.Value), cancellationToken);
 
         return OrganizationUserView.From(user);
     }
 }
 
-public sealed class GetTenantHandler(ITenantRepository repository) : IRequestHandler<GetTenantQuery, TenantView>
+/// <summary>
+/// Cache-aside for the public tenant profile. A write handler removes the key after
+/// SaveChanges, so the next read sees the new status; the TTL is only a safety net.
+/// </summary>
+public sealed class GetTenantHandler(ITenantRepository repository, ICacheService cache)
+    : IRequestHandler<GetTenantQuery, TenantView>
 {
-    public async Task<TenantView> HandleAsync(GetTenantQuery request, CancellationToken cancellationToken) =>
-        TenantView.From(await repository.GetByIdAsync(new TenantId(request.TenantId), cancellationToken));
+    private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
+
+    public async Task<TenantView> HandleAsync(GetTenantQuery request, CancellationToken cancellationToken)
+    {
+        var view = await cache.GetOrSetAsync(
+            CacheKeys.Tenant(request.TenantId),
+            Lifetime,
+            async token => TenantView.From(await repository.GetByIdAsync(new TenantId(request.TenantId), token)),
+            cancellationToken);
+
+        return view!;
+    }
 }
 
 public sealed class ListTenantsHandler(ITenantRepository repository)

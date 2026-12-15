@@ -1,3 +1,4 @@
+using BuildingBlocks.Caching;
 using BuildingBlocks.Security;
 using BuildingBlocks.ServiceDiscovery;
 using BuildingBlocks.Web;
@@ -18,6 +19,7 @@ builder.Services.AddOrganizationPersistence(builder.Configuration);
 builder.Services.AddOrganizationApplication();
 builder.Services.AddTravelHubSecurity(builder.Configuration);
 builder.Services.AddConsulRegistration(builder.Configuration, "organization");
+builder.Services.AddTravelHubCaching(builder.Configuration);
 builder.Services.AddHealthChecks();
 builder.Services.AddOpenApi();
 builder.Services.AddGrpc();
