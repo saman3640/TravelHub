@@ -98,6 +98,25 @@ public sealed class OrganizationApiTests : ApiTestBase, IDisposable
     }
 
     [PostgresFact]
+    public async Task Given_a_cached_tenant_When_it_is_suspended_Then_the_next_read_returns_the_new_status()
+    {
+        var gsaId = await CreateGsa("GSA-IR-30");
+        var tenantId = await CreateTenant(gsaId, "TEHRAN-30");
+        await Client.PostAsync($"/api/tenants/{tenantId}/activate", null);
+
+        var first = await ReadJson(await Client.GetAsync($"/api/tenants/{tenantId}"));
+        Assert.Equal("Active", first.GetProperty("status").GetString());
+
+        var suspend = await Client.PostAsync(
+            $"/api/tenants/{tenantId}/suspend",
+            Json(new { reason = "late payment" }));
+        Assert.Equal(HttpStatusCode.OK, suspend.StatusCode);
+
+        var second = await ReadJson(await Client.GetAsync($"/api/tenants/{tenantId}"));
+        Assert.Equal("Suspended", second.GetProperty("status").GetString());
+    }
+
+    [PostgresFact]
     public async Task Given_a_client_correlation_id_When_a_request_is_made_Then_the_same_id_comes_back()
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/tenants");
