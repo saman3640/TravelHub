@@ -1,7 +1,9 @@
+using BuildingBlocks.Messaging;
 using BuildingBlocks.Security;
 using BuildingBlocks.Web;
 using BuildingBlocks.Web.Errors;
 using Reservation.Api.Endpoints;
+using Reservation.Api.Messaging;
 using Reservation.Api.Realtime;
 using Reservation.Application.Abstractions;
 using Reservation.Application;
@@ -20,6 +22,10 @@ builder.Services.AddTravelHubSecurity(builder.Configuration);
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IReservationNotifier, SignalRReservationNotifier>();
 builder.Services.AddOpenApi();
+builder.Services.AddTravelHubMessaging(builder.Configuration, bus =>
+{
+    bus.AddConsumer<PaymentCompletedConsumer>();
+});
 
 var app = builder.Build();
 

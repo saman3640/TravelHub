@@ -40,5 +40,13 @@ public sealed class ReservationRepository(ReservationDbContext context) : IReser
         return await query.OrderByDescending(reservation => reservation.Code).ToListAsync(cancellationToken);
     }
 
+    public async Task<ReservationAggregate?> FindByCodeAsync(
+        Guid tenantId,
+        string code,
+        CancellationToken cancellationToken) =>
+        await context.Reservations.FirstOrDefaultAsync(
+            reservation => reservation.TenantId == tenantId && reservation.Code == code,
+            cancellationToken);
+
     public Task SaveChangesAsync(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);
 }

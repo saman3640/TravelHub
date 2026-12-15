@@ -19,5 +19,23 @@ services:
       timeout: 3s
       retries: 20
 
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: travelhub-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: travelhub
+      RABBITMQ_DEFAULT_PASS: travelhub
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - travelhub-rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
 volumes:
   travelhub-postgres-data:
+  travelhub-rabbitmq-data:

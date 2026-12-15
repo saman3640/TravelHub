@@ -1,3 +1,4 @@
+using BuildingBlocks.Messaging.Inbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,7 @@ public static class ReservationPersistenceExtensions
 
         services.AddDbContext<ReservationDbContext>(options => options.UseReservationDatabase(connectionString));
         services.AddScoped<IReservationRepository, ReservationRepository>();
+        services.AddScoped<IInboxStore, EfInboxStore<ReservationDbContext>>();
 
         return services;
     }

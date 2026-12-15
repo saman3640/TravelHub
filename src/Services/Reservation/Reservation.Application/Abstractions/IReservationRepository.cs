@@ -12,5 +12,8 @@ public interface IReservationRepository
 
     Task<IReadOnlyList<ReservationAggregate>> ListAllAsync(Guid? tenantId, string? status, CancellationToken cancellationToken);
 
+    /// <summary>The business code is unique per tenant in practice; returns null when nothing matches.</summary>
+    Task<ReservationAggregate?> FindByCodeAsync(Guid tenantId, string code, CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

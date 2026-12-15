@@ -1,3 +1,4 @@
+using BuildingBlocks.Messaging.Inbox;
 using Microsoft.EntityFrameworkCore;
 using ReservationAggregate = TravelHub.Reservation.Domain.Aggregates.Reservation;
 
@@ -8,6 +9,11 @@ public sealed class ReservationDbContext(DbContextOptions<ReservationDbContext> 
 {
     public DbSet<ReservationAggregate> Reservations => Set<ReservationAggregate>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ReservationDbContext).Assembly);
+        modelBuilder.ApplyConfiguration(new InboxMessageConfiguration());
+    }
 }
