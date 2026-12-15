@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\..\src\BuildingBlocks\BuildingBlocks.Storage\BuildingBlocks.Storage.csproj" />
     <ProjectReference Include="..\..\..\src\BuildingBlocks\BuildingBlocks.Search\BuildingBlocks.Search.csproj" />
     <ProjectReference Include="..\..\..\src\Services\Reservation\Reservation.Infrastructure\Reservation.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\BuildingBlocks.Observability\BuildingBlocks.Observability.csproj" />
   </ItemGroup>
 
 </Project>
