@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using BuildingBlocks.Contracts;
@@ -26,7 +27,7 @@ public sealed class MessageContractTests
             "USD",
             "RES-100",
             "SIM-1",
-            DateTimeOffset.Parse("2026-01-01T00:00:00+00:00"));
+            DateTimeOffset.Parse("2026-01-01T00:00:00+00:00", CultureInfo.InvariantCulture));
 
         var json = JsonSerializer.Serialize(contract, JsonOptions);
 
@@ -48,7 +49,7 @@ public sealed class MessageContractTests
     [Fact]
     public void Given_every_integration_event_When_it_is_created_Then_it_has_an_id_a_time_and_a_source()
     {
-        var now = DateTimeOffset.Parse("2026-01-01T00:00:00+00:00");
+        var now = DateTimeOffset.Parse("2026-01-01T00:00:00+00:00", CultureInfo.InvariantCulture);
         var events = new IIntegrationEvent[]
         {
             new PaymentCompletedIntegrationEvent(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), 10m, "USD", "R-1", "SIM-2", now),
