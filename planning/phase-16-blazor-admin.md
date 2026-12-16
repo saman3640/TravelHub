@@ -86,13 +86,11 @@ dotnet run --project src/Clients/Admin.Web/Admin.Web.csproj --urls http://127.0.
 
 ## ۶. کامیت‌ها
 
-- `feat(admin): add Blazor admin app with gateway client, Radzen UI and double theme`
-- `feat(admin): add SEO metadata, robots and sitemap for public pages`
-- `feat(admin): add reservation pages with live SignalR updates and visa document upload`
-- `test(admin): add JWT claims reader tests and lock wallet list query fix`
-- `fix(wallet): remove untranslatable currency ordering from wallet list`
-- `feat(identity): let the demo platform admin manage tenant users`
-- `docs(phase-16): add Blazor admin guide, ADR and phase report`
+- `69cbec3` — `fix(wallet): remove untranslatable currency ordering from wallet list` (شامل تست یکپارچه‌ی لیست کیف پول)
+- `57d0c30` — `feat(identity): let the demo platform admin manage tenant users`
+- `30261e8` — `fix(tests): use invariant culture in contract date parsing`
+- `fc7290c` — `feat(admin): add Blazor admin app with gateway client, Radzen UI, themes and SEO` (شامل `Admin.Web`، `Admin.UnitTests`، `Directory.Packages.props` و `TravelHub.sln`)
+- `233d02b` — `docs(phase-16): add Blazor admin guide, ADR and phase report`
 
 ## ۷. مستندات تولیدشده
 
