@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-16 — پایان Phase 16
+آخرین به‌روزرسانی: 2026-12-16 — پایان Phase 17 (پایان برنامه)
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 16 — Blazor Admin (تمام شده)؛ فاز بعد Phase 17 — Final Review |
-| فازهای کامل‌شده | Phase 0 تا Phase 16 |
+| فاز جاری | Phase 0 تا Phase 17 کامل شدند؛ ادامه‌ی پیشنهادی: بستن بدهی‌های اولویت بالا |
+| فازهای کامل‌شده | Phase 0 تا Phase 17 |
 | سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) + پنل Admin.Web |
 | پروژه‌های Solution | 41 (13 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 1 Client، 1 Gateway، 10 Unit Test، 1 Integration Test) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (170 تست: 107 Unit + 63 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی) |
+| Unit + Integration Test | موفق (172 تست: 107 Unit + 65 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -30,6 +30,15 @@
 | SQL Server محلی | سرویس `MSSQLSERVER` و `MSSQL$SQLEXPRESS` فعال، `sqlcmd` در دسترس (رمز در مخزن ثبت نمی‌شود) | ✅ |
 | Redis / RustFS / Elasticsearch (Docker) | در حال اجرا روی 6379، 9000، 9200 | ✅ |
 | Observability Stack (Docker) | Collector 4317/8889، Tempo 13200، Prometheus 9090، Grafana 3000، Kibana 5601 | ✅ |
+
+## آنچه ساخته شده است (Phase 17)
+
+- بازبینی نهایی معماری، امنیت (OWASP Top 10، Secret، لاگ حساس، IDOR)، Performance (Query، N+1، Cache، Index) و ۱۵ سناریوی شکست در [final-review.md](docs/architecture/final-review.md) ثبت شد.
+- **رفع IDOR کیف پول و پرداخت:** همه‌ی Endpointهای Wallet و Payment با `TenantScope` به Tenant توکن محدود شدند؛ در Transfer هر دو طرف بررسی می‌شود؛ منبع بیرون از محدوده `404` می‌گوید. ۲ تست یکپارچه جدید این رفتار را قفل کرد.
+- اسکریپت E2E و Runbook با مدل مالکیت جدید هم‌راستا شدند.
+- راهنمای مصاحبه: [README.md](docs/interview/README.md) و [10-questions.md](docs/interview/10-questions.md).
+- بدهی‌های اولویت بالا برای Production: Saga واقعی، Outbox با `SKIP LOCKED`، Authorization برای gRPC، محافظ کلید امضای توسعه.
+- 172 تست سبز (107 Unit + 65 Integration)، Build با 0 Warning.
 
 ## آنچه ساخته شده است (Phase 16)
 
@@ -182,13 +191,19 @@
 - `BuildingBlocks.Domain`، `BuildingBlocks.Contracts`، `BuildingBlocks.Testing`.
 - مستندات معماری، ADRها، نمودارها و پوشه `planning`.
 
-## آنچه وجود ندارد (عمداً)
+## بدهی‌های شناخته‌شده و کارهای آینده
 
-| مورد | فاز |
+| مورد | اولویت |
 | --- | --- |
-| استقرار Admin.Web در Compose/Kubernetes | Phase 17 |
-| Audit Log و مدل کامل Visa Request | Phase 17 |
-| بررسی نهایی، Performance و امنیت | Phase 17 |
+| اتصال Saga به جریان واقعی، State پایدار EF و Consumer Idempotent Refund | بالا |
+| قفل Outbox با `SKIP LOCKED` و پاک‌سازی Outbox/Inbox | بالا |
+| Authorization برای gRPC داخلی | بالا |
+| توقف Startup در Production با کلید امضای پیش‌فرض | بالا |
+| استقرار Admin.Web در Compose/Kubernetes | متوسط |
+| Audit Log و مدل کامل Visa Request | متوسط |
+| Paging در دیتابیس برای Wallet/Payment، Search با Outbox/Retry | متوسط |
+
+جدول کامل ریسک‌ها: [docs/architecture/final-review.md](docs/architecture/final-review.md) بخش ۷.
 
 ## ریسک‌های شناسایی‌شده
 

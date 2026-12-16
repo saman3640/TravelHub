@@ -83,4 +83,6 @@ planning/             برنامه فازها و گزارش کار هر فاز
 - [معماری ارتباطات](docs/architecture/communication-architecture.md)
 - [معماری امنیت](docs/architecture/security-architecture.md)
 - [معماری استقرار](docs/architecture/deployment-architecture.md)
+- [گزارش بازبینی نهایی و بدهی‌ها](docs/architecture/final-review.md)
+- [راهنمای مصاحبه و ۱۰ سؤال کلیدی](docs/interview/README.md)
 - [تصمیم‌های معماری (ADR)](docs/decisions/README.md)

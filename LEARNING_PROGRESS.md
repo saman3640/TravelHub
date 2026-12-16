@@ -221,7 +221,18 @@
 | تست واحد Claimخوان توکن | `docs/learning/blazor-admin.md` | `tests/UnitTests/Admin.UnitTests/JwtClaimsReaderTests.cs` | ✅ |
 | ADR-012 | `docs/decisions/ADR-012-blazor-admin.md` | کل `src/Clients/Admin.Web` | ✅ |
 
-## فازهای آینده (خلاصه موضوعات)
+## Phase 17 — Final Review
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Code Review سازمانی و اولویت‌بندی ریسک | `docs/architecture/final-review.md` | کل Solution | ✅ |
+| OWASP Top 10 و Secret/Log حساس | `docs/architecture/final-review.md` | `WalletEndpoints.cs`، `PaymentEndpoints.cs` | ✅ |
+| IDOR و بررسی مالکیت با TenantScope | `docs/interview/10-questions.md` (سؤال ۲) | `TenantScope.cs`، `WalletPaymentTests.cs` | ✅ |
+| Performance: Query، N+1، Cache، Index، Paging | `docs/architecture/final-review.md` (بخش ۵) | Repositoryها و Configurationها | ✅ |
+| ۱۵ سناریوی شکست و شواهد تست | `docs/architecture/final-review.md` (بخش ۶) | تست‌های Integration/Saga/Gateway | ✅ |
+| آمادگی مصاحبه‌ی فنی | `docs/interview/README.md`، `docs/interview/10-questions.md` | — | ✅ |
+
+## خلاصه‌ی موضوعات یادگیری
 
 | فاز | موضوعات یادگیری |
 | --- | --- |
@@ -235,4 +246,4 @@
 | 13 | Dockerfile چندمرحله‌ای، Compose، Health Check، Volume | ✅
 | 14 | Pod، Deployment، Service، ConfigMap، Secret، Ingress، HPA | ✅ |
 | 15 | استراتژی تست، Testcontainers، Contract Test، GitLab CI | ✅ |
-| 17 | بررسی نهایی، Performance، امنیت، Code Review |
+| 17 | بررسی نهایی، Performance، امنیت، Code Review | ✅ |

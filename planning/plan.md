@@ -43,7 +43,7 @@
 | 14 | Kubernetes | Manifest و Helm | ✅ کامل |
 | 15 | Testing & CI/CD | Testcontainers، Pipeline | ✅ کامل |
 | 16 | Blazor Admin | پنل مدیریتی متصل به API | ✅ کامل |
-| 17 | Final Review | گزارش نهایی، Performance، امنیت | ⬜ |
+| 17 | Final Review | گزارش نهایی، Performance، امنیت | ✅ کامل |
 
 ---
 
@@ -99,7 +99,7 @@ Phase 0 ──► Phase 1 ──► Phase 4 (لایه‌بندی) ──► Phas
 
 ## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-16)
 
-Phase 0 تا Phase 16 کامل شدند.
+Phase 0 تا Phase 17 کامل شدند.
 
 - گزارش Phase 0: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md)
 - گزارش Phase 1: [phase-01-domain-modeling.md](phase-01-domain-modeling.md)
@@ -111,8 +111,9 @@ Phase 0 تا Phase 16 کامل شدند.
 - گزارش Phase 14: [phase-14-kubernetes.md](phase-14-kubernetes.md)
 - گزارش Phase 15: [phase-15-testing-cicd.md](phase-15-testing-cicd.md)
 - گزارش Phase 16: [phase-16-blazor-admin.md](phase-16-blazor-admin.md)
+- گزارش Phase 17: [phase-17-final-review.md](phase-17-final-review.md)
 
-Build سبز (0 Warning) و 170 تست سبز (107 Unit و 63 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی). قدم بعدی: **Phase 17 — Final Review**. جزئیات Phase 16 در [phase-16-blazor-admin.md](phase-16-blazor-admin.md).
+Build سبز (0 Warning) و 172 تست سبز (107 Unit و 65 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی). گزارش نهایی و بدهی‌ها در [docs/architecture/final-review.md](../docs/architecture/final-review.md) و راهنمای مصاحبه در [docs/interview/README.md](../docs/interview/README.md) است.
 
 - گزارش Phase 6: [phase-06-wallet-payment.md](phase-06-wallet-payment.md)
 - گزارش Phase 7: [phase-07-network-communications.md](phase-07-network-communications.md)
