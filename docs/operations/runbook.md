@@ -81,9 +81,10 @@ TENANT_ID=$(curl -s -X POST "$GW/api/gsas/$GSA_ID/tenants" -H "Authorization: Be
 curl -s -X POST "$GW/api/tenants/$TENANT_ID/activate" -H "Authorization: Bearer $ADMIN"
 
 # 6) ساخت کیف پول برای Tenant نمونه‌ی agent و شارژ آن
+# توکن agent فقط به کیف پول Tenant خودش دسترسی دارد.
 WALLET_ID=$(curl -s -X POST "$GW/api/wallets" -H "Authorization: Bearer $AGENT" \
   -H "Content-Type: application/json" \
-  -d "{\"ownerId\":\"$TENANT_ID\",\"ownerType\":1,\"currency\":\"USD\"}" | jq -r .id)
+  -d "{\"ownerId\":\"11111111-1111-1111-1111-111111111111\",\"ownerType\":1,\"currency\":\"USD\"}" | jq -r .id)
 curl -s -X POST "$GW/api/wallets/$WALLET_ID/deposits" -H "Authorization: Bearer $AGENT" \
   -H "Content-Type: application/json" -H "Idempotency-Key: $(uuidgen 2>/dev/null || echo run-1)" \
   -d '{"amount":500,"currency":"USD","reference":"BANK-RUN-01"}'

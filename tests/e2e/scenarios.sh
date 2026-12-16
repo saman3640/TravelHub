@@ -48,7 +48,7 @@ curl -fsS -X POST "$GW/api/tenants/$TENANT_ID/activate" \
 
 WALLET_ID="$(curl -fsS -X POST "$GW/api/wallets" \
   -H "Authorization: Bearer $AGENT" -H "Content-Type: application/json" \
-  -d "{\"ownerId\":\"$TENANT_ID\",\"ownerType\":1,\"currency\":\"USD\"}" | field id)"
+  -d "{\"ownerId\":\"$AGENT_TENANT\",\"ownerType\":1,\"currency\":\"USD\"}" | field id)"
 
 curl -fsS -X POST "$GW/api/wallets/$WALLET_ID/deposits" \
   -H "Authorization: Bearer $AGENT" -H "Content-Type: application/json" \

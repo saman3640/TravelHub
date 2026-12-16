@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using BuildingBlocks.Security;
 
 namespace TravelHub.Api.IntegrationTests;
 
@@ -194,11 +195,96 @@ public sealed class WalletPaymentTests : ApiTestBase, IDisposable
             id => id == walletId);
     }
 
-    private async Task<Guid> CreateWallet()
+    [PostgresFact]
+    public async Task Given_a_tenant_token_When_it_touches_another_tenants_wallet_Then_it_returns_404()
+    {
+        var tenantA = Guid.NewGuid();
+        var tenantB = Guid.NewGuid();
+        var walletA = await CreateWallet(tenantA);
+        var walletB = await CreateWallet(tenantB);
+
+        var own = await SendAsTenant(
+            HttpMethod.Get, $"/api/wallets/{walletA}", tenantA, [Permissions.WalletRead]);
+        Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+
+        var otherGet = await SendAsTenant(
+            HttpMethod.Get, $"/api/wallets/{walletB}", tenantA, [Permissions.WalletRead]);
+        Assert.Equal(HttpStatusCode.NotFound, otherGet.StatusCode);
+
+        var deposit = await SendAsTenant(
+            HttpMethod.Post,
+            $"/api/wallets/{walletB}/deposits",
+            tenantA,
+            [Permissions.WalletRead, Permissions.WalletOperate],
+            new { amount = 10m, currency = "USD", reference = "deposit:idor-1" },
+            $"idor-{Guid.NewGuid()}");
+        Assert.Equal(HttpStatusCode.NotFound, deposit.StatusCode);
+
+        var list = await SendAsTenant(
+            HttpMethod.Get, "/api/wallets?page=1&pageSize=100", tenantA, [Permissions.WalletRead]);
+        Assert.Equal(HttpStatusCode.OK, list.StatusCode);
+        var items = (await ReadJson(list)).GetProperty("items").EnumerateArray().ToList();
+        Assert.Contains(items, item => item.GetProperty("id").GetGuid() == walletA);
+        Assert.All(items, item => Assert.Equal(tenantA, item.GetProperty("ownerId").GetGuid()));
+    }
+
+    [PostgresFact]
+    public async Task Given_a_tenant_token_When_it_reads_another_tenants_payment_Then_it_returns_404()
+    {
+        var tenantA = Guid.NewGuid();
+        var tenantB = Guid.NewGuid();
+        var created = await PostWithKey(
+            Client,
+            "/api/payments",
+            new { tenantId = tenantA, amount = 40m, currency = "USD" });
+        var paymentId = (await ReadJson(created)).GetProperty("id").GetGuid();
+
+        var otherGet = await SendAsTenant(
+            HttpMethod.Get, $"/api/payments/{paymentId}", tenantB, [Permissions.PaymentRead]);
+        Assert.Equal(HttpStatusCode.NotFound, otherGet.StatusCode);
+
+        var otherList = await SendAsTenant(
+            HttpMethod.Get, $"/api/payments?tenantId={tenantA}", tenantB, [Permissions.PaymentRead]);
+        Assert.Equal(HttpStatusCode.NotFound, otherList.StatusCode);
+
+        var otherCreate = await SendAsTenant(
+            HttpMethod.Post,
+            "/api/payments",
+            tenantB,
+            [Permissions.PaymentRead, Permissions.PaymentCreate],
+            new { tenantId = tenantA, amount = 10m, currency = "USD" },
+            $"idor-pay-{Guid.NewGuid()}");
+        Assert.Equal(HttpStatusCode.NotFound, otherCreate.StatusCode);
+    }
+
+    private async Task<HttpResponseMessage> SendAsTenant(
+        HttpMethod method,
+        string url,
+        Guid tenantId,
+        string[] permissions,
+        object? body = null,
+        string? idempotencyKey = null)
+    {
+        var request = new HttpRequestMessage(method, url).WithIdentity(tenantId, permissions);
+
+        if (body is not null)
+        {
+            request.Content = Json(body);
+        }
+
+        if (idempotencyKey is not null)
+        {
+            request.Headers.Add("Idempotency-Key", idempotencyKey);
+        }
+
+        return await Client.SendAsync(request);
+    }
+
+    private async Task<Guid> CreateWallet(Guid? ownerId = null)
     {
         var response = await Client.PostAsJsonAsync(
             "/api/wallets",
-            new { ownerId = Guid.NewGuid(), ownerType = 1, currency = "USD" });
+            new { ownerId = ownerId ?? Guid.NewGuid(), ownerType = 1, currency = "USD" });
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
