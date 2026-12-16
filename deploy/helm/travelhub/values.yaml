@@ -1,0 +1,105 @@
+# Helm values for the TravelHub application tier.
+# Infrastructure (PostgreSQL, RabbitMQ, Redis, RustFS) is deployed from deploy/kubernetes.
+namespace: travelhub
+imagePullPolicy: IfNotPresent
+configMapName: travelhub-config
+secretName: travelhub-secrets
+
+ingress:
+  enabled: true
+  className: nginx
+  host: travelhub.local
+
+# Non-sensitive configuration. The Secret with the same names is created outside Helm.
+config:
+  Consul__Enabled: "false"
+  Gateway__ConsulEnabled: "false"
+  Observability__Enabled: "false"
+  Observability__OtlpEndpoint: "http://otel-collector:4317"
+  Redis__Enabled: "true"
+  Redis__ConnectionString: "redis:6379"
+  Messaging__Transport: "RabbitMq"
+  RabbitMq__Host: "rabbitmq"
+  RabbitMq__VirtualHost: "/"
+  RabbitMq__Username: "travelhub"
+  Storage__Enabled: "true"
+  Storage__Endpoint: "rustfs:9000"
+  Storage__UseSsl: "false"
+  Storage__Region: "us-east-1"
+  Storage__Bucket: "visa-documents"
+  Search__Enabled: "false"
+  Search__Url: "http://elasticsearch:9200"
+  Database__MigrateOnStartup: "true"
+  Gateway__StaticDestinations__identity__0: "http://identity:8080"
+  Gateway__StaticDestinations__organization__0: "http://organization:8080"
+  Gateway__StaticDestinations__reservation__0: "http://reservation:8080"
+  Gateway__StaticDestinations__wallet__0: "http://wallet:8080"
+
+services:
+  identity:
+    image:
+      repository: travelhub/identity
+      tag: local
+    replicas: 1
+    secretEnv:
+      - name: Authentication__SigningKey
+        key: Authentication__SigningKey
+      - name: Identity__DemoPassword
+        key: Identity__DemoPassword
+
+  organization:
+    image:
+      repository: travelhub/organization
+      tag: local
+    replicas: 1
+    secretEnv:
+      - name: ConnectionStrings__Organization
+        key: ConnectionStrings__Organization
+      - name: Authentication__SigningKey
+        key: Authentication__SigningKey
+
+  reservation:
+    image:
+      repository: travelhub/reservation
+      tag: local
+    replicas: 1
+    secretEnv:
+      - name: ConnectionStrings__Reservation
+        key: ConnectionStrings__Reservation
+      - name: RabbitMq__Password
+        key: RABBITMQ_PASSWORD
+      - name: Storage__AccessKey
+        key: RUSTFS_ACCESS_KEY
+      - name: Storage__SecretKey
+        key: RUSTFS_SECRET_KEY
+      - name: Authentication__SigningKey
+        key: Authentication__SigningKey
+
+  wallet:
+    image:
+      repository: travelhub/wallet
+      tag: local
+    replicas: 1
+    secretEnv:
+      - name: ConnectionStrings__Wallet
+        key: ConnectionStrings__Wallet
+      - name: RabbitMq__Password
+        key: RABBITMQ_PASSWORD
+      - name: Authentication__SigningKey
+        key: Authentication__SigningKey
+
+  gateway:
+    image:
+      repository: travelhub/gateway
+      tag: local
+    replicas: 1
+    secretEnv: []
+
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+  targets:
+    - reservation
+    - wallet
