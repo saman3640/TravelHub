@@ -27,7 +27,9 @@ public sealed class WalletRepository(WalletDbContext context) : IWalletRepositor
             query = query.Where(wallet => wallet.OwnerId == ownerId);
         }
 
-        return await query.OrderBy(wallet => wallet.Currency.Code).ToListAsync(cancellationToken);
+        // Currency is an owned type; EF Core cannot translate OrderBy on its inner Code.
+        // The list order is not part of the contract, so the query stays unordered.
+        return await query.ToListAsync(cancellationToken);
     }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => context.SaveChangesAsync(cancellationToken);

@@ -173,6 +173,27 @@ public sealed class WalletPaymentTests : ApiTestBase, IDisposable
         Assert.False(body.GetProperty("attempts")[0].GetProperty("succeeded").GetBoolean());
     }
 
+    [PostgresFact]
+    public async Task Given_wallets_When_the_list_is_requested_Then_it_returns_a_page_without_a_translation_error()
+    {
+        var ownerId = Guid.NewGuid();
+        var created = await Client.PostAsJsonAsync(
+            "/api/wallets",
+            new { ownerId, ownerType = 1, currency = "USD" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        var walletId = (await ReadJson(created)).GetProperty("id").GetGuid();
+
+        // Filter by owner so old rows from earlier runs on a shared database cannot push it out.
+        var response = await Client.GetAsync($"/api/wallets?ownerId={ownerId}&page=1&pageSize=10");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await ReadJson(response);
+        Assert.Contains(
+            body.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("id").GetGuid()),
+            id => id == walletId);
+    }
+
     private async Task<Guid> CreateWallet()
     {
         var response = await Client.PostAsJsonAsync(
