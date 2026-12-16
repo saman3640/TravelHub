@@ -1,0 +1,18 @@
+<div class="th-page-head">
+    <div>
+        <h1 class="th-page-title">@Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Subtitle))
+        {
+            <p class="th-page-subtitle">@Subtitle</p>
+        }
+    </div>
+    <div class="th-page-actions">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

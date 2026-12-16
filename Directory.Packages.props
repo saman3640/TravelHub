@@ -31,6 +31,11 @@
     <PackageVersion Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Client">
+    <!-- Radzen Blazor Components 13.x supports .NET 9, 10, 11 and is MIT licensed. -->
+    <PackageVersion Include="Radzen.Blazor" Version="13.8.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Application">
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />

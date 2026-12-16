@@ -1,0 +1,33 @@
+@if (!string.IsNullOrWhiteSpace(Status))
+{
+    <span class="th-badge @ToneClass">@Label</span>
+}
+
+@code {
+    [Parameter] public string? Status { get; set; }
+
+    private string Label => Status?.Trim().ToLowerInvariant() switch
+    {
+        "pending" => "در انتظار",
+        "confirmed" => "تأیید شده",
+        "cancelled" => "لغو شده",
+        "failed" => "ناموفق",
+        "succeeded" => "موفق",
+        "declined" => "رد شده",
+        "active" => "فعال",
+        "inactive" => "غیرفعال",
+        "suspended" => "معلق",
+        "reactivated" => "بازفعال‌شده",
+        "tenant" => "مستأجر",
+        "user" => "کاربر",
+        _ => Status ?? string.Empty,
+    };
+
+    private string ToneClass => Status?.Trim().ToLowerInvariant() switch
+    {
+        "confirmed" or "succeeded" or "active" or "reactivated" => "th-badge--success",
+        "pending" => "th-badge--warning",
+        "failed" or "cancelled" or "declined" or "suspended" or "inactive" => "th-badge--danger",
+        _ => "th-badge--neutral",
+    };
+}

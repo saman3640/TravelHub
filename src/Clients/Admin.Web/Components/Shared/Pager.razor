@@ -1,0 +1,24 @@
+@if (TotalPages > 1 || TotalCount > 0)
+{
+    <div class="th-pager">
+        <span class="th-pager-info">
+            صفحه @Page از @Math.Max(1, TotalPages) — @TotalCount مورد
+        </span>
+        <div class="th-pager-actions">
+            <button type="button" class="th-btn th-btn--ghost th-btn--sm" disabled="@(Page <= 1 || Loading)" @onclick="() => OnChange.InvokeAsync(Page - 1)">
+                قبلی
+            </button>
+            <button type="button" class="th-btn th-btn--ghost th-btn--sm" disabled="@(Page >= TotalPages || Loading)" @onclick="() => OnChange.InvokeAsync(Page + 1)">
+                بعدی
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public int TotalPages { get; set; }
+    [Parameter] public int TotalCount { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public EventCallback<int> OnChange { get; set; }
+}

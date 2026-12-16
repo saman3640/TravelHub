@@ -1,0 +1,304 @@
+@page "/reservations"
+@attribute [Authorize]
+@implements IAsyncDisposable
+@inject GatewayApiClient Api
+@inject ReservationRealtimeService Realtime
+@inject AuthenticationStateProvider AuthState
+@inject NotificationService Notifications
+
+<SeoHead Title="رزروها | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="رزروها" Subtitle="برای هر مستأجر فقط رزروهای همان مستأجر نمایش داده می‌شود">
+    <div class="th-inline-actions">
+        <RadzenDropDown TValue="string" Data="@StatusOptions" @bind-Value="_statusFilter" Placeholder="همه وضعیت‌ها" />
+        <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="() => LoadAsync(1)" disabled="@_loading">
+            <RadzenIcon Icon="filter_list" />
+            <span>اعمال فیلتر</span>
+        </button>
+        <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="() => LoadAsync(_page.Page)" disabled="@_loading">
+            <RadzenIcon Icon="refresh" />
+            <span>به‌روزرسانی</span>
+        </button>
+    </div>
+</PageHeader>
+
+@if (!_allowed)
+{
+    <div class="th-alert th-alert--warning" role="alert">
+        <RadzenIcon Icon="lock" />
+        <span>برای دیدن رزروها به مجوز <code>reservation.read</code> نیاز دارید.</span>
+    </div>
+}
+else
+{
+    <div class="th-realtime-bar">
+        <span class="th-realtime-dot @(_realtimeConnected ? "is-live" : "")"></span>
+        <span>@RealtimeLabel</span>
+        <span class="th-muted">(SignalR از طریق درگاه)</span>
+    </div>
+
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+
+    @if (_actionReservation is not null)
+    {
+        <section class="th-card th-card--warn">
+            <div class="th-card-head">
+                <h2>@ActionTitle — @_actionReservation.Code</h2>
+                <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="() => _actionReservation = null">انصراف</button>
+            </div>
+            <div class="th-inline-form">
+                <label class="th-field">
+                    <span>@(_actionType == "confirm" ? "کد مرجع ارائه‌دهنده" : "دلیل")</span>
+                    <RadzenTextBox @bind-Value="_actionText" Placeholder="@(_actionType == "confirm" ? "PROVIDER-REF" : "دلیل را بنویسید")" />
+                </label>
+                <button type="button" class="th-btn th-btn--primary" @onclick="ExecuteActionAsync" disabled="@_saving">ثبت</button>
+            </div>
+        </section>
+    }
+
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>فهرست رزروها</h2>
+            <span class="th-chip">@_page.TotalCount رزرو</span>
+        </div>
+
+        @if (_page.Items.Count == 0)
+        {
+            <p class="th-empty">رزروی با این فیلتر پیدا نشد.</p>
+        }
+        else
+        {
+            <div class="th-table-wrap">
+                <table class="th-table">
+                    <thead>
+                        <tr>
+                            <th>کد</th>
+                            <th>مشتری</th>
+                            <th>مستأجر</th>
+                            <th>مبلغ</th>
+                            <th>وضعیت</th>
+                            <th>اقلام</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reservation in _page.Items)
+                        {
+                            <tr>
+                                <td><code>@reservation.Code</code></td>
+                                <td>@reservation.CustomerEmail</td>
+                                <td><code>@reservation.TenantId.ToString()[..8]</code></td>
+                                <td>@reservation.TotalAmount.ToString("N2") @reservation.Currency</td>
+                                <td><StatusBadge Status="@reservation.Status" /></td>
+                                <td>@reservation.Items.Count</td>
+                                <td>
+                                    <div class="th-row-actions">
+                                        @if (_canCreate)
+                                        {
+                                            <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick='() => OpenAction(reservation, "confirm")'>تأیید</button>
+                                            <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick='() => OpenAction(reservation, "cancel")'>لغو</button>
+                                            <button type="button" class="th-btn th-btn--danger-soft th-btn--sm" @onclick='() => OpenAction(reservation, "fail")'>ناموفق</button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <Pager Page="_page.Page" TotalPages="_page.TotalPages" TotalCount="_page.TotalCount" Loading="_loading" OnChange="LoadAsync" />
+        }
+    </section>
+}
+
+@code {
+    private static readonly string[] StatusOptions = ["", "Pending", "Confirmed", "Cancelled", "Failed"];
+
+    private PagedResult<ReservationView> _page = new([], 1, 10, 0);
+    private ReservationView? _actionReservation;
+    private string _actionType = "confirm";
+    private string _actionText = string.Empty;
+    private string _statusFilter = string.Empty;
+    private bool _allowed;
+    private bool _canCreate;
+    private bool _loading;
+    private bool _saving;
+    private bool _started;
+    private bool _realtimeConnected;
+    private string? _error;
+
+    private string RealtimeLabel => Realtime.State switch
+    {
+        "connected" => "اتصال زنده برقرار است",
+        "reconnecting" => "در حال اتصال مجدد…",
+        _ => "اتصال زنده قطع است",
+    };
+
+    private string ActionTitle => _actionType switch
+    {
+        "confirm" => "تأیید رزرو",
+        "cancel" => "لغو رزرو",
+        _ => "ثبت ناموفق",
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _allowed = state.User.HasPermission(Permissions.ReservationRead);
+        _canCreate = state.User.HasPermission(Permissions.ReservationCreate);
+
+        Realtime.ReservationChanged += OnReservationChanged;
+        Realtime.StateChanged += OnRealtimeStateChanged;
+
+        if (_allowed)
+        {
+            await LoadAsync(1);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _allowed && !_started)
+        {
+            _started = true;
+            await Realtime.StartAsync(_page.Items.Select(reservation => reservation.TenantId));
+            _realtimeConnected = Realtime.IsConnected;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var query = $"api/reservations?page={page}&pageSize=10";
+            if (!string.IsNullOrWhiteSpace(_statusFilter))
+            {
+                query += $"&status={Uri.EscapeDataString(_statusFilter)}";
+            }
+
+            var result = await Api.GetAsync<PagedResult<ReservationView>>(query);
+            if (result.IsSuccess)
+            {
+                _page = result.Value!;
+                if (_started)
+                {
+                    await Realtime.SyncSubscriptionsAsync(_page.Items.Select(reservation => reservation.TenantId));
+                }
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OpenAction(ReservationView reservation, string type)
+    {
+        _actionReservation = reservation;
+        _actionType = type;
+        _actionText = string.Empty;
+    }
+
+    private async Task ExecuteActionAsync()
+    {
+        if (_actionReservation is null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_actionText))
+        {
+            _error = _actionType == "confirm" ? "کد مرجع ارائه‌دهنده را وارد کنید." : "دلیل را وارد کنید.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var path = $"api/reservations/{_actionReservation.Id}/{_actionType}";
+            var body = _actionType == "confirm"
+                ? new { providerReference = _actionText.Trim() }
+                : (object)new { reason = _actionText.Trim() };
+
+            var result = await Api.PostAsync<ReservationView>(path, body);
+            if (result.IsSuccess)
+            {
+                _actionReservation = null;
+                _actionText = string.Empty;
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "وضعیت رزرو به‌روزرسانی شد",
+                    Detail = "تغییر با موفقیت ثبت شد.",
+                });
+                await LoadAsync(_page.Page);
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void OnReservationChanged(ReservationView view)
+    {
+        _ = InvokeAsync(() =>
+        {
+            var exists = _page.Items.Any(item => item.Id == view.Id);
+            if (exists)
+            {
+                _page = _page with
+                {
+                    Items = _page.Items.Select(item => item.Id == view.Id ? view : item).ToList(),
+                };
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Info,
+                    Summary = "به‌روزرسانی زنده",
+                    Detail = $"وضعیت رزرو {view.Code} به {view.Status} تغییر کرد.",
+                });
+            }
+            else
+            {
+                _ = LoadAsync(1);
+            }
+
+            StateHasChanged();
+        });
+    }
+
+    private void OnRealtimeStateChanged()
+    {
+        _ = InvokeAsync(() =>
+        {
+            _realtimeConnected = Realtime.IsConnected;
+            StateHasChanged();
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Realtime.ReservationChanged -= OnReservationChanged;
+        Realtime.StateChanged -= OnRealtimeStateChanged;
+        await Realtime.StopAsync();
+    }
+}

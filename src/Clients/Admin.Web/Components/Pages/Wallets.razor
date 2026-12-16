@@ -1,0 +1,190 @@
+@page "/wallets"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+@inject AuthenticationStateProvider AuthState
+@inject NotificationService Notifications
+
+<SeoHead Title="کیف پول‌ها | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="کیف پول‌ها" Subtitle="موجودی قابل استفاده، قفل‌شده و کل هر کیف پول">
+    <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="() => LoadAsync(_page.Page)" disabled="@_loading">
+        <RadzenIcon Icon="refresh" />
+        <span>به‌روزرسانی</span>
+    </button>
+</PageHeader>
+
+@if (!_allowed)
+{
+    <div class="th-alert th-alert--warning" role="alert">
+        <RadzenIcon Icon="lock" />
+        <span>برای دیدن کیف پول‌ها به مجوز <code>wallet.read</code> نیاز دارید.</span>
+    </div>
+}
+else
+{
+    @if (_canOperate)
+    {
+        <section class="th-card">
+            <div class="th-card-head">
+                <h2>ساخت کیف پول</h2>
+            </div>
+            <div class="th-inline-form">
+                <label class="th-field">
+                    <span>شناسه مالک (GUID)</span>
+                    <RadzenTextBox @bind-Value="_ownerId" Placeholder="11111111-1111-1111-1111-111111111111" />
+                </label>
+                <label class="th-field">
+                    <span>نوع مالک</span>
+                    <RadzenDropDown TValue="string" Data="@OwnerTypes" @bind-Value="_ownerType" />
+                </label>
+                <label class="th-field">
+                    <span>ارز</span>
+                    <RadzenTextBox @bind-Value="_currency" MaxLength="3" Placeholder="USD" />
+                </label>
+                <button type="button" class="th-btn th-btn--primary" @onclick="CreateAsync" disabled="@_saving">
+                    <RadzenIcon Icon="add" />
+                    <span>ساخت کیف پول</span>
+                </button>
+            </div>
+        </section>
+    }
+
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>فهرست کیف پول‌ها</h2>
+            <span class="th-chip">@_page.TotalCount کیف پول</span>
+        </div>
+
+        <RadzenDataGrid TItem="WalletView" Data="@_page.Items" AllowPaging="false" AllowSorting="false" class="th-grid">
+            <Columns>
+                <RadzenDataGridColumn TItem="WalletView" Property="Id" Title="شناسه" Width="20%">
+                    <Template Context="wallet"><code>@wallet.Id.ToString()[..8]</code></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="WalletView" Property="OwnerType" Title="نوع مالک" Width="12%">
+                    <Template Context="wallet"><StatusBadge Status="@wallet.OwnerType" /></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="WalletView" Property="OwnerId" Title="مالک" Width="20%">
+                    <Template Context="wallet"><code>@wallet.OwnerId.ToString()[..8]</code></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="WalletView" Property="Available" Title="قابل استفاده" Width="14%">
+                    <Template Context="wallet">@wallet.Available.ToString("N2") @wallet.Currency</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="WalletView" Property="Held" Title="قفل‌شده" Width="12%">
+                    <Template Context="wallet">@wallet.Held.ToString("N2")</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="WalletView" Property="Total" Title="کل" Width="12%">
+                    <Template Context="wallet"><strong>@wallet.Total.ToString("N2")</strong></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="WalletView" Title="عملیات" Width="10%">
+                    <Template Context="wallet">
+                        <a class="th-btn th-btn--ghost th-btn--sm" href="/transactions?walletId=@wallet.Id">تراکنش‌ها</a>
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+
+        <Pager Page="_page.Page" TotalPages="_page.TotalPages" TotalCount="_page.TotalCount" Loading="_loading" OnChange="LoadAsync" />
+    </section>
+}
+
+@code {
+    private static readonly string[] OwnerTypes = ["Tenant", "User"];
+
+    private PagedResult<WalletView> _page = new([], 1, 10, 0);
+    private bool _allowed;
+    private bool _canOperate;
+    private bool _loading;
+    private bool _saving;
+    private string? _error;
+    private string _ownerId = string.Empty;
+    private string _ownerType = "Tenant";
+    private string _currency = "USD";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _allowed = state.User.HasPermission(Permissions.WalletRead);
+        _canOperate = state.User.HasPermission(Permissions.WalletOperate);
+
+        if (_allowed)
+        {
+            await LoadAsync(1);
+        }
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Api.GetAsync<PagedResult<WalletView>>($"api/wallets?page={page}&pageSize=10");
+            if (result.IsSuccess)
+            {
+                _page = result.Value!;
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        if (!Guid.TryParse(_ownerId, out var ownerId))
+        {
+            _error = "شناسه مالک باید GUID معتبر باشد.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_currency) || _currency.Trim().Length != 3)
+        {
+            _error = "کد ارز باید سه حرفی باشد، مثلاً USD.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<WalletView>("api/wallets", new
+            {
+                ownerId,
+                ownerType = _ownerType,
+                currency = _currency.Trim().ToUpperInvariant(),
+            });
+
+            if (result.IsSuccess)
+            {
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "کیف پول ساخته شد",
+                    Detail = "کیف پول جدید در فهرست نمایش داده می‌شود.",
+                });
+                await LoadAsync(1);
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

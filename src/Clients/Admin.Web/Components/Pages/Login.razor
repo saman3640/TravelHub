@@ -1,0 +1,76 @@
+@page "/login"
+@layout PublicLayout
+@inject IConfiguration Configuration
+
+<SeoHead Title="ورود به پنل مدیریت | TravelHub"
+          Description="ورود کارکنان آژانس‌ها و مدیران پلتفرم به پنل مدیریت TravelHub."
+          Path="/login" />
+
+<section class="th-login">
+    <div class="th-login-card">
+        <div class="th-login-head">
+            <span class="th-eyebrow th-eyebrow--dark">پنل مدیریت</span>
+            <h1>ورود به TravelHub</h1>
+            <p>با حساب سازمانی خود وارد شوید. دسترسی هر صفحه با مجوزهای حساب شما تعیین می‌شود.</p>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Error))
+        {
+            <div class="th-alert th-alert--danger" role="alert">
+                <RadzenIcon Icon="error" />
+                <span>@(Error == "missing" ? "نام کاربری و رمز عبور را وارد کنید." : "نام کاربری یا رمز عبور درست نیست.")</span>
+            </div>
+        }
+
+        <form method="post" action="/auth/login" data-enhance="false" class="th-form">
+            <AntiforgeryToken />
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+
+            <label class="th-field">
+                <span>ایمیل سازمانی</span>
+                <input class="th-input" type="email" name="username" autocomplete="username" placeholder="name@travelhub.test" required />
+            </label>
+
+            <label class="th-field">
+                <span>رمز عبور</span>
+                <input class="th-input" type="password" name="password" autocomplete="current-password" placeholder="••••••••" required />
+            </label>
+
+            <button type="submit" class="th-btn th-btn--primary th-btn--block th-btn--lg">
+                <RadzenIcon Icon="login" />
+                <span>ورود به پنل</span>
+            </button>
+        </form>
+
+        @if (ShowHints)
+        {
+            <div class="th-login-hint">
+                <strong>حساب‌های نمایشی (فقط محیط توسعه)</strong>
+                <ul>
+                    <li><code>admin@travelhub.test</code> — مدیر پلتفرم</li>
+                    <li><code>gsa@travelhub.test</code> — مدیر GSA</li>
+                    <li><code>agent@travelhub.test</code> — کاربر مستأجر</li>
+                </ul>
+                <small>رمز عبور پیش‌فرض توسعه: <code>TravelHub!2026</code> (قابل تغییر با متغیر محیطی)</small>
+            </div>
+        }
+    </div>
+
+    <aside class="th-login-aside">
+        <h2>چرا پنل TravelHub؟</h2>
+        <ul>
+            <li><RadzenIcon Icon="check_circle" /> همه‌ی درخواست‌ها فقط از درگاه امن عبور می‌کنند.</li>
+            <li><RadzenIcon Icon="check_circle" /> داده‌ی هر مستأجر از بقیه جدا است.</li>
+            <li><RadzenIcon Icon="check_circle" /> وضعیت رزرو به‌صورت زنده به‌روزرسانی می‌شود.</li>
+            <li><RadzenIcon Icon="check_circle" /> تم روشن و تیره با توکن‌های طراحی یکسان.</li>
+        </ul>
+    </aside>
+</section>
+
+@code {
+    [SupplyParameterFromQuery] public string? Error { get; set; }
+
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    private bool ShowHints => Configuration.GetValue<bool>("Admin:DemoHints", true);
+}

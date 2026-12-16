@@ -1,0 +1,248 @@
+@page "/users"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+@inject AuthenticationStateProvider AuthState
+@inject NotificationService Notifications
+
+<SeoHead Title="کاربران | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="کاربران" Subtitle="کاربران سازمانی هر مستأجر و افزودن کاربر جدید">
+    <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="LoadUsersAsync" disabled="@_loading">
+        <RadzenIcon Icon="refresh" />
+        <span>به‌روزرسانی</span>
+    </button>
+</PageHeader>
+
+@if (!_allowed)
+{
+    <div class="th-alert th-alert--warning" role="alert">
+        <RadzenIcon Icon="lock" />
+        <span>برای دیدن کاربران به مجوز <code>tenant.read</code> نیاز دارید.</span>
+    </div>
+}
+else
+{
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>انتخاب مستأجر</h2>
+        </div>
+        @if (_fixedTenantId is not null)
+        {
+            <p class="th-muted">مستأجر فعلی شما: <code>@_fixedTenantId</code></p>
+        }
+        else
+        {
+            <div class="th-inline-form">
+                <label class="th-field">
+                    <span>مستأجر</span>
+                    <RadzenDropDown TValue="Guid" Data="@_tenants" TextProperty="Name" ValueProperty="Id" @bind-Value="_selectedTenantId" Placeholder="یک مستأجر انتخاب کنید" />
+                </label>
+                <button type="button" class="th-btn th-btn--primary" @onclick="LoadUsersAsync" disabled="@_loading">نمایش کاربران</button>
+            </div>
+        }
+    </section>
+
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+
+    @if (_tenant is not null)
+    {
+        <section class="th-card">
+            <div class="th-card-head">
+                <h2>کاربران @_tenant.Name</h2>
+                <span class="th-chip">@_tenant.Users.Count کاربر</span>
+            </div>
+
+            @if (_tenant.Users.Count == 0)
+            {
+                <p class="th-empty">برای این مستأجر کاربری ثبت نشده است.</p>
+            }
+            else
+            {
+                <RadzenDataGrid TItem="OrganizationUserView" Data="@_tenant.Users" AllowPaging="false" AllowSorting="false" class="th-grid">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="OrganizationUserView" Property="DisplayName" Title="نام نمایشی" Width="30%" />
+                        <RadzenDataGridColumn TItem="OrganizationUserView" Property="Email" Title="ایمیل" Width="40%" />
+                        <RadzenDataGridColumn TItem="OrganizationUserView" Property="IsActive" Title="وضعیت" Width="30%">
+                            <Template Context="user">
+                                <StatusBadge Status="@(user.IsActive ? "Active" : "Inactive")" />
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+            }
+        </section>
+
+        @if (_canManageUsers)
+        {
+            <section class="th-card">
+                <div class="th-card-head">
+                    <h2>افزودن کاربر</h2>
+                </div>
+                <div class="th-inline-form">
+                    <label class="th-field">
+                        <span>ایمیل</span>
+                        <RadzenTextBox @bind-Value="_email" InputType="InputType.Email" Placeholder="user@example.com" />
+                    </label>
+                    <label class="th-field">
+                        <span>نام نمایشی</span>
+                        <RadzenTextBox @bind-Value="_displayName" Placeholder="نام و نام خانوادگی" />
+                    </label>
+                    <button type="button" class="th-btn th-btn--primary" @onclick="AddUserAsync" disabled="@_saving">
+                        <RadzenIcon Icon="person_add" />
+                        <span>افزودن</span>
+                    </button>
+                </div>
+            </section>
+        }
+        else
+        {
+            <div class="th-alert th-alert--info">
+                <RadzenIcon Icon="info" />
+                <span>افزودن کاربر به مجوز <code>tenant.manage_users</code> نیاز دارد.</span>
+            </div>
+        }
+    }
+}
+
+@code {
+    private IReadOnlyList<TenantView> _tenants = [];
+    private TenantView? _tenant;
+    private Guid? _fixedTenantId;
+    private Guid _selectedTenantId;
+    private bool _allowed;
+    private bool _canManageUsers;
+    private bool _loading;
+    private bool _saving;
+    private string? _error;
+    private string _email = string.Empty;
+    private string _displayName = string.Empty;
+    private ClaimsPrincipal? _user;
+
+    [SupplyParameterFromQuery(Name = "tenantId")]
+    public Guid? QueryTenantId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _user = state.User;
+        _allowed = _user.HasPermission(Permissions.TenantRead);
+        _canManageUsers = _user.HasPermission(Permissions.TenantManageUsers);
+
+        if (!_allowed)
+        {
+            return;
+        }
+
+        if (_user.IsPlatformOperator())
+        {
+            _loading = true;
+            try
+            {
+                var result = await Api.GetAsync<PagedResult<TenantView>>("api/tenants?page=1&pageSize=100");
+                if (result.IsSuccess)
+                {
+                    _tenants = result.Value!.Items;
+                }
+                else
+                {
+                    _error = result.Error?.Message;
+                }
+            }
+            finally
+            {
+                _loading = false;
+            }
+
+            _selectedTenantId = QueryTenantId ?? (_tenants.FirstOrDefault()?.Id ?? Guid.Empty);
+        }
+        else
+        {
+            _fixedTenantId = _user.GetTenantId();
+            _selectedTenantId = _fixedTenantId ?? Guid.Empty;
+        }
+
+        if (_selectedTenantId != Guid.Empty)
+        {
+            await LoadUsersAsync();
+        }
+    }
+
+    private async Task LoadUsersAsync()
+    {
+        if (_selectedTenantId == Guid.Empty)
+        {
+            _error = "یک مستأجر انتخاب کنید.";
+            return;
+        }
+
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Api.GetAsync<TenantView>($"api/tenants/{_selectedTenantId}");
+            if (result.IsSuccess)
+            {
+                _tenant = result.Value;
+            }
+            else
+            {
+                _tenant = null;
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task AddUserAsync()
+    {
+        if (_tenant is null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_email) || string.IsNullOrWhiteSpace(_displayName))
+        {
+            _error = "ایمیل و نام نمایشی را وارد کنید.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<OrganizationUserView>(
+                $"api/tenants/{_tenant.Id}/users",
+                new { email = _email.Trim(), displayName = _displayName.Trim() });
+
+            if (result.IsSuccess)
+            {
+                _email = string.Empty;
+                _displayName = string.Empty;
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "کاربر افزوده شد",
+                    Detail = "کاربر جدید در مستأجر ثبت شد.",
+                });
+                await LoadUsersAsync();
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

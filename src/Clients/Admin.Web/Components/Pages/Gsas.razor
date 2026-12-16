@@ -1,0 +1,193 @@
+@page "/gsas"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+@inject AuthenticationStateProvider AuthState
+@inject NotificationService Notifications
+
+<SeoHead Title="شرکت‌های GSA | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="شرکت‌های GSA" Subtitle="ساخت و مدیریت شرکت‌های گردشگری سطح پلتفرم">
+    <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="() => LoadAsync(_page.Page)" disabled="@_loading">
+        <RadzenIcon Icon="refresh" />
+        <span>به‌روزرسانی</span>
+    </button>
+</PageHeader>
+
+@if (!_allowed)
+{
+    <div class="th-alert th-alert--warning" role="alert">
+        <RadzenIcon Icon="lock" />
+        <span>این صفحه به مجوز <code>platform.manage_gsas</code> نیاز دارد. سرور هم همین محدودیت را اعمال می‌کند.</span>
+    </div>
+}
+else
+{
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>ثبت شرکت جدید</h2>
+        </div>
+        <div class="th-inline-form">
+            <label class="th-field">
+                <span>نام شرکت</span>
+                <RadzenTextBox @bind-Value="_name" Placeholder="مثلاً آژانس آسمان" />
+            </label>
+            <label class="th-field">
+                <span>کد یکتا</span>
+                <RadzenTextBox @bind-Value="_code" Placeholder="SKY-01" />
+            </label>
+            <button type="button" class="th-btn th-btn--primary" @onclick="CreateAsync" disabled="@_saving">
+                <RadzenIcon Icon="add" />
+                <span>ثبت GSA</span>
+            </button>
+        </div>
+    </section>
+
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>فهرست شرکت‌ها</h2>
+            <span class="th-chip">@_page.TotalCount مورد</span>
+        </div>
+
+        <RadzenDataGrid TItem="GsaView" Data="@_page.Items" AllowPaging="false" AllowSorting="false" class="th-grid">
+            <Columns>
+                <RadzenDataGridColumn TItem="GsaView" Property="Name" Title="نام شرکت" Width="30%" />
+                <RadzenDataGridColumn TItem="GsaView" Property="Code" Title="کد" Width="20%">
+                    <Template Context="gsa"><code>@gsa.Code</code></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="GsaView" Property="IsActive" Title="وضعیت" Width="20%">
+                    <Template Context="gsa">
+                        <StatusBadge Status="@(gsa.IsActive ? "Active" : "Inactive")" />
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="GsaView" Title="عملیات" Width="30%">
+                    <Template Context="gsa">
+                        <div class="th-row-actions">
+                            <a class="th-btn th-btn--ghost th-btn--sm" href="/tenants?gsaId=@gsa.Id">مستأجرها</a>
+                            <button type="button" class="th-btn th-btn--danger-soft th-btn--sm"
+                                    disabled="@(!gsa.IsActive || _saving)"
+                                    @onclick="() => DeactivateAsync(gsa)">
+                                غیرفعال‌سازی
+                            </button>
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+
+        <Pager Page="_page.Page" TotalPages="_page.TotalPages" TotalCount="_page.TotalCount" Loading="_loading" OnChange="LoadAsync" />
+    </section>
+}
+
+@code {
+    private PagedResult<GsaView> _page = new([], 1, 10, 0);
+    private bool _allowed;
+    private bool _loading;
+    private bool _saving;
+    private string? _error;
+    private string _name = string.Empty;
+    private string _code = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _allowed = state.User.HasPermission(Permissions.PlatformManageGsas);
+        if (_allowed)
+        {
+            await LoadAsync(1);
+        }
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Api.GetAsync<PagedResult<GsaView>>($"api/gsas?page={page}&pageSize=10");
+            if (result.IsSuccess)
+            {
+                _page = result.Value!;
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_name) || string.IsNullOrWhiteSpace(_code))
+        {
+            _error = "نام شرکت و کد را وارد کنید.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<GsaView>("api/gsas", new { name = _name.Trim(), code = _code.Trim() });
+            if (result.IsSuccess)
+            {
+                _name = string.Empty;
+                _code = string.Empty;
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "شرکت ثبت شد",
+                    Detail = "شرکت GSA جدید با موفقیت ایجاد شد.",
+                });
+                await LoadAsync(1);
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeactivateAsync(GsaView gsa)
+    {
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<GsaView>($"api/gsas/{gsa.Id}/deactivate");
+            if (result.IsSuccess)
+            {
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "غیرفعال شد",
+                    Detail = $"شرکت {gsa.Name} غیرفعال شد.",
+                });
+                await LoadAsync(_page.Page);
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

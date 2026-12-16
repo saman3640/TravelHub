@@ -1,0 +1,260 @@
+@page "/transactions"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+@inject AuthenticationStateProvider AuthState
+@inject NotificationService Notifications
+
+<SeoHead Title="تراکنش‌ها | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="تراکنش‌ها" Subtitle="دفتر کل کیف پول: هر ردیف بخشی از یک ثبت دوطرفه است">
+    <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="RefreshEntriesAsync" disabled="@_loading">
+        <RadzenIcon Icon="refresh" />
+        <span>به‌روزرسانی</span>
+    </button>
+</PageHeader>
+
+@if (!_allowed)
+{
+    <div class="th-alert th-alert--warning" role="alert">
+        <RadzenIcon Icon="lock" />
+        <span>برای دیدن تراکنش‌ها به مجوز <code>wallet.read</code> نیاز دارید.</span>
+    </div>
+}
+else
+{
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>انتخاب کیف پول</h2>
+        </div>
+        <div class="th-inline-form">
+            <label class="th-field">
+                <span>کیف پول</span>
+                <RadzenDropDown TValue="Guid" Data="@_walletOptions" TextProperty="Label" ValueProperty="Id" @bind-Value="_walletId" Placeholder="کیف پول را انتخاب کنید" />
+            </label>
+            <button type="button" class="th-btn th-btn--primary" @onclick="() => LoadEntriesAsync(1)" disabled="@_loading">نمایش تراکنش‌ها</button>
+            @if (_selectedWallet is not null)
+            {
+                <div class="th-balance-pill">
+                    موجودی کل: <strong>@_selectedWallet.Total.ToString("N2") @_selectedWallet.Currency</strong>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+
+    @if (_canOperate && _selectedWallet is not null)
+    {
+        <section class="th-card">
+            <div class="th-card-head">
+                <h2>واریز به کیف پول</h2>
+            </div>
+            <div class="th-inline-form">
+                <label class="th-field">
+                    <span>مبلغ</span>
+                    <RadzenNumeric TValue="decimal" @bind-Value="_amount" Min="0.01m" Step="1" />
+                </label>
+                <label class="th-field">
+                    <span>ارز</span>
+                    <RadzenTextBox @bind-Value="_currency" MaxLength="3" Placeholder="USD" />
+                </label>
+                <label class="th-field">
+                    <span>مرجع</span>
+                    <RadzenTextBox @bind-Value="_reference" Placeholder="DEP-1001" />
+                </label>
+                <button type="button" class="th-btn th-btn--primary" @onclick="DepositAsync" disabled="@_saving">
+                    <RadzenIcon Icon="add_card" />
+                    <span>ثبت واریز</span>
+                </button>
+            </div>
+            <p class="th-muted">هر درخواست با کلید Idempotency یکتا ارسال می‌شود تا دوبار ثبت نشود.</p>
+        </section>
+    }
+
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>دفتر کل</h2>
+            <span class="th-chip">@_entries.TotalCount ردیف</span>
+        </div>
+
+        @if (_entries.Items.Count == 0)
+        {
+            <p class="th-empty">برای نمایش تراکنش‌ها یک کیف پول انتخاب کنید.</p>
+        }
+        else
+        {
+            <RadzenDataGrid TItem="LedgerEntryView" Data="@_entries.Items" AllowPaging="false" AllowSorting="false" class="th-grid">
+                <Columns>
+                    <RadzenDataGridColumn TItem="LedgerEntryView" Property="CreatedAt" Title="زمان" Width="18%">
+                        <Template Context="entry">@entry.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="LedgerEntryView" Property="Account" Title="حساب" Width="16%" />
+                    <RadzenDataGridColumn TItem="LedgerEntryView" Property="Type" Title="نوع" Width="14%" />
+                    <RadzenDataGridColumn TItem="LedgerEntryView" Property="Amount" Title="مبلغ" Width="20%">
+                        <Template Context="entry">@entry.Amount.ToString("N2") @entry.Currency</Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="LedgerEntryView" Property="Reference" Title="مرجع" Width="32%">
+                        <Template Context="entry"><code>@entry.Reference</code></Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+
+            <Pager Page="_entries.Page" TotalPages="_entries.TotalPages" TotalCount="_entries.TotalCount" Loading="_loading" OnChange="LoadEntriesAsync" />
+        }
+    </section>
+}
+
+@code {
+    private sealed record WalletOption(Guid Id, string Label);
+
+    private IReadOnlyList<WalletOption> _walletOptions = [];
+    private IReadOnlyList<WalletView> _wallets = [];
+    private PagedResult<LedgerEntryView> _entries = new([], 1, 20, 0);
+    private WalletView? _selectedWallet;
+    private Guid _walletId;
+    private bool _allowed;
+    private bool _canOperate;
+    private bool _loading;
+    private bool _saving;
+    private string? _error;
+    private decimal _amount = 100m;
+    private string _currency = "USD";
+    private string _reference = "ADMIN-DEPOSIT";
+
+    [SupplyParameterFromQuery(Name = "walletId")]
+    public Guid? QueryWalletId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _allowed = state.User.HasPermission(Permissions.WalletRead);
+        _canOperate = state.User.HasPermission(Permissions.WalletOperate);
+
+        if (!_allowed)
+        {
+            return;
+        }
+
+        _loading = true;
+        try
+        {
+            var result = await Api.GetAsync<PagedResult<WalletView>>("api/wallets?page=1&pageSize=100");
+            if (result.IsSuccess)
+            {
+                _wallets = result.Value!.Items;
+                _walletOptions = _wallets
+                    .Select(wallet => new WalletOption(
+                        wallet.Id,
+                        $"{wallet.OwnerType} — {wallet.Total:N2} {wallet.Currency} — {wallet.Id.ToString()[..8]}"))
+                    .ToList();
+
+                _walletId = QueryWalletId ?? (_wallets.FirstOrDefault()?.Id ?? Guid.Empty);
+                _selectedWallet = _wallets.FirstOrDefault(wallet => wallet.Id == _walletId);
+                if (_selectedWallet is not null)
+                {
+                    _currency = _selectedWallet.Currency;
+                }
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        if (_walletId != Guid.Empty)
+        {
+            await LoadEntriesAsync(1);
+        }
+    }
+
+    private async Task RefreshEntriesAsync() => await LoadEntriesAsync(_entries.Page);
+
+    private async Task LoadEntriesAsync(int page)
+    {
+        if (_walletId == Guid.Empty)
+        {
+            _error = "یک کیف پول انتخاب کنید.";
+            return;
+        }
+
+        _loading = true;
+        _error = null;
+        try
+        {
+            _selectedWallet = _wallets.FirstOrDefault(wallet => wallet.Id == _walletId);
+            var result = await Api.GetAsync<PagedResult<LedgerEntryView>>(
+                $"api/wallets/{_walletId}/entries?page={page}&pageSize=20");
+            if (result.IsSuccess)
+            {
+                _entries = result.Value!;
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task DepositAsync()
+    {
+        if (_walletId == Guid.Empty)
+        {
+            return;
+        }
+
+        if (_amount <= 0 || string.IsNullOrWhiteSpace(_currency) || string.IsNullOrWhiteSpace(_reference))
+        {
+            _error = "مبلغ، ارز و مرجع را کامل وارد کنید.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<WalletView>(
+                $"api/wallets/{_walletId}/deposits",
+                new { amount = _amount, currency = _currency.Trim().ToUpperInvariant(), reference = _reference.Trim() },
+                idempotencyKey: Guid.NewGuid().ToString("N"));
+
+            if (result.IsSuccess)
+            {
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "واریز ثبت شد",
+                    Detail = "موجودی کیف پول به‌روزرسانی شد.",
+                });
+                await LoadEntriesAsync(1);
+                var wallets = await Api.GetAsync<PagedResult<WalletView>>("api/wallets?page=1&pageSize=100");
+                if (wallets.IsSuccess)
+                {
+                    _wallets = wallets.Value!.Items;
+                    _selectedWallet = _wallets.FirstOrDefault(wallet => wallet.Id == _walletId);
+                }
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

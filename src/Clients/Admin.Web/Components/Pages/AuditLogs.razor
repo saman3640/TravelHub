@@ -1,0 +1,103 @@
+@page "/audit-logs"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+
+<SeoHead Title="گزارش حسابرسی | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="گزارش حسابرسی (Audit Logs)" Subtitle="هویت و مجوزهای نشست فعلی از سرویس Identity" />
+
+<div class="th-alert th-alert--info">
+    <RadzenIcon Icon="info" />
+    <span>
+        سرویس Audit Log در فازهای Backend ساخته نشده است. این صفحه به‌جای داده‌ی ساختگی،
+        اطلاعات واقعی نشست را از <code>/identity/me</code> نشان می‌دهد و نقطه‌ی اتصال برای
+        Audit API آینده است.
+    </span>
+</div>
+
+@if (_error is not null)
+{
+    <div class="th-alert th-alert--danger" role="alert">
+        <RadzenIcon Icon="error" />
+        <span>@_error</span>
+    </div>
+}
+
+@if (_identity is not null)
+{
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>هویت نشست</h2>
+            <span class="th-badge th-badge--info">@_identity.Scope</span>
+        </div>
+        <dl class="th-dl th-dl--cols">
+            <div><dt>شناسه (Subject)</dt><dd><code>@_identity.Subject</code></dd></div>
+            <div><dt>نام نمایشی</dt><dd>@_identity.Name</dd></div>
+            <div><dt>مستأجر</dt><dd>@(_identity.TenantId?.ToString() ?? "—")</dd></div>
+            <div><dt>GSA</dt><dd>@(_identity.GsaId?.ToString() ?? "—")</dd></div>
+        </dl>
+        <div class="th-permission-list">
+            @foreach (var permission in _identity.Permissions)
+            {
+                <span class="th-chip">@permission</span>
+            }
+        </div>
+    </section>
+
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>رویدادهای قابل حسابرسی در معماری</h2>
+        </div>
+        <div class="th-table-wrap">
+            <table class="th-table">
+                <thead>
+                    <tr>
+                        <th>نوع رویداد</th>
+                        <th>منبع در کد</th>
+                        <th>وضعیت اتصال به Audit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>تغییر وضعیت رزرو</td>
+                        <td><code>ReservationStatusCode</code> / رویدادهای دامنه</td>
+                        <td><StatusBadge Status="Pending" /></td>
+                    </tr>
+                    <tr>
+                        <td>ثبت یا برگشت تراکنش مالی</td>
+                        <td><code>LedgerEntry</code> در کیف پول</td>
+                        <td><StatusBadge Status="Pending" /></td>
+                    </tr>
+                    <tr>
+                        <td>ورود و Refresh توکن</td>
+                        <td><code>Identity.Api</code></td>
+                        <td><StatusBadge Status="Pending" /></td>
+                    </tr>
+                    <tr>
+                        <td>تغییر وضعیت مستأجر</td>
+                        <td><code>Organization.Application</code></td>
+                        <td><StatusBadge Status="Pending" /></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@code {
+    private CurrentIdentityResponse? _identity;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await Api.GetAsync<CurrentIdentityResponse>("identity/me");
+        if (result.IsSuccess)
+        {
+            _identity = result.Value;
+        }
+        else
+        {
+            _error = result.Error?.Message;
+        }
+    }
+}

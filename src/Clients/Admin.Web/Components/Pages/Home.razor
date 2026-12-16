@@ -1,0 +1,168 @@
+@page "/"
+@layout PublicLayout
+@inject IConfiguration Configuration
+
+<SeoHead Title="TravelHub | مدیریت هوشمند سفر و رزرو آنلاین"
+          Description="TravelHub پلتفرم یکپارچه مدیریت سفر برای آژانس‌ها و کاربران سازمانی است: رزرو آنلاین، کیف پول با دفتر کل دوطرفه، جداسازی کامل مستأجرها و رهگیری زنده وضعیت رزرو."
+          Path="/"
+          JsonLd="@JsonLd" />
+
+<section class="th-hero">
+    <div class="th-hero-inner">
+        <div class="th-hero-copy">
+            <span class="th-eyebrow">پلتفرم سفر سازمانی</span>
+            <h1>سفر را از یک پنل مدیریت کن، از رزرو تا پرداخت.</h1>
+            <p>
+                TravelHub رزرو، کیف پول، پرداخت و اسناد سفر را در یک معماری میکروسرویسی
+                کنار هم می‌آورد؛ با جداسازی کامل داده‌ی هر مستأجر و به‌روزرسانی زنده وضعیت رزرو.
+            </p>
+            <div class="th-hero-actions">
+                <a class="th-btn th-btn--primary th-btn--lg" href="/login">ورود به پنل مدیریت</a>
+                <a class="th-btn th-btn--ghost-light th-btn--lg" href="#features">آشنایی با امکانات</a>
+            </div>
+            <ul class="th-hero-points">
+                <li>رزرو و پرداخت پایان‌به‌پایان</li>
+                <li>دفتر کل دوطرفه با مبلغ دقیق</li>
+                <li>اعلان زنده با SignalR</li>
+            </ul>
+        </div>
+
+        <div class="th-hero-card" aria-label="نمای پنل مدیریت">
+            <div class="th-hero-card-head">
+                <span class="th-hero-card-dot"></span>
+                <span>داشبورد مدیریت سفر</span>
+            </div>
+            <div class="th-hero-route">
+                <div>
+                    <small>مبدأ</small>
+                    <strong>تهران (THR)</strong>
+                </div>
+                <span class="th-hero-route-line" aria-hidden="true"></span>
+                <div>
+                    <small>مقصد</small>
+                    <strong>مشهد (MHD)</strong>
+                </div>
+            </div>
+            <div class="th-hero-metrics">
+                <div>
+                    <small>وضعیت رزرو</small>
+                    <span class="th-badge th-badge--success">تأیید شده</span>
+                </div>
+                <div>
+                    <small>پرداخت</small>
+                    <span class="th-badge th-badge--success">موفق</span>
+                </div>
+                <div>
+                    <small>به‌روزرسانی</small>
+                    <strong>زنده</strong>
+                </div>
+            </div>
+            <div class="th-hero-bars" aria-hidden="true">
+                <span style="height: 38%"></span>
+                <span style="height: 64%"></span>
+                <span style="height: 48%"></span>
+                <span style="height: 82%"></span>
+                <span style="height: 58%"></span>
+                <span style="height: 92%"></span>
+                <span style="height: 70%"></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="th-section">
+    <div class="th-section-inner">
+        <div class="th-section-head">
+            <span class="th-eyebrow th-eyebrow--dark">امکانات</span>
+            <h2>هر چیزی که یک آژانس سفر برای مدیریت روزانه لازم دارد</h2>
+        </div>
+        <div class="th-feature-grid">
+            <article class="th-feature-card">
+                <span class="th-feature-icon"><RadzenIcon Icon="book_online" /></span>
+                <h3>رزرو پایان‌به‌پایان</h3>
+                <p>ساخت، تأیید، لغو و پیگیری رزرو با وضعیت‌های شفاف و همگام‌سازی زنده در پنل.</p>
+            </article>
+            <article class="th-feature-card">
+                <span class="th-feature-icon"><RadzenIcon Icon="account_balance_wallet" /></span>
+                <h3>کیف پول و دفتر کل</h3>
+                <p>واریز، برداشت، انتقال و برگشت با دفتر کل دوطرفه، Idempotency و مبلغ اعشاری دقیق.</p>
+            </article>
+            <article class="th-feature-card">
+                <span class="th-feature-icon"><RadzenIcon Icon="apartment" /></span>
+                <h3>چند مستأجری واقعی</h3>
+                <p>هر مستأجر فقط داده‌ی خودش را می‌بیند؛ محدودیت در API اعمال می‌شود، نه فقط در رابط کاربری.</p>
+            </article>
+            <article class="th-feature-card">
+                <span class="th-feature-icon"><RadzenIcon Icon="hub" /></span>
+                <h3>درگاه و میکروسرویس</h3>
+                <p>همه درخواست‌ها از YARP Gateway عبور می‌کنند؛ سرویس‌ها با RabbitMQ و Saga هماهنگ می‌شوند.</p>
+            </article>
+            <article class="th-feature-card">
+                <span class="th-feature-icon"><RadzenIcon Icon="payments" /></span>
+                <h3>پرداخت شفاف</h3>
+                <p>هر پرداخت تلاش‌ها، وضعیت و کد مرجع را نگه می‌دارد و نتیجه به رزرو منتقل می‌شود.</p>
+            </article>
+            <article class="th-feature-card">
+                <span class="th-feature-icon"><RadzenIcon Icon="description" /></span>
+                <h3>اسناد ویزا</h3>
+                <p>بارگذاری امن اسناد با بررسی نوع و حجم فایل و لینک دانلود موقت امضاشده.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="roles" class="th-section th-section--soft">
+    <div class="th-section-inner">
+        <div class="th-section-head">
+            <span class="th-eyebrow th-eyebrow--dark">نقش‌ها</span>
+            <h2>یک پلتفرم برای هر سه لایه‌ی سازمان</h2>
+        </div>
+        <div class="th-role-grid">
+            <article class="th-role-card">
+                <span class="th-role-tag">Platform</span>
+                <h3>مدیر پلتفرم</h3>
+                <p>مدیریت شرکت‌های GSA، ساخت و کنترل وضعیت مستأجرها و دید کلی به رزروها و پرداخت‌ها.</p>
+            </article>
+            <article class="th-role-card">
+                <span class="th-role-tag">GSA</span>
+                <h3>مدیر GSA</h3>
+                <p>مدیریت مستأجرهای زیرمجموعه و مشاهده‌ی رزروها در محدوده‌ی مجوز خود.</p>
+            </article>
+            <article class="th-role-card">
+                <span class="th-role-tag">Tenant</span>
+                <h3>کاربر مستأجر</h3>
+                <p>ساخت رزرو، مدیریت کیف پول و پرداخت؛ فقط برای مستأجر خودش و بدون دسترسی به مستأجر دیگر.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="th-cta-band">
+    <div class="th-cta-inner">
+        <div>
+            <h2>آماده‌ی مدیریت سفر هستید؟</h2>
+            <p>با حساب‌های نمایشی وارد شوید و رزرو، کیف پول و پرداخت را واقعی امتحان کنید.</p>
+        </div>
+        <a class="th-btn th-btn--light th-btn--lg" href="/login">ورود به پنل</a>
+    </div>
+</section>
+
+@code {
+    private string JsonLd => System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "SoftwareApplication",
+        ["name"] = "TravelHub",
+        ["applicationCategory"] = "BusinessApplication",
+        ["operatingSystem"] = "Web",
+        ["inLanguage"] = "fa-IR",
+        ["description"] = "پلتفرم یکپارچه مدیریت سفر، رزرو، کیف پول و پرداخت برای آژانس‌های گردشگری.",
+        ["url"] = SeoEndpoints.BaseUrl(Configuration) + "/",
+        ["offers"] = new Dictionary<string, object?>
+        {
+            ["@type"] = "Offer",
+            ["price"] = "0",
+            ["priceCurrency"] = "USD",
+        },
+    });
+}

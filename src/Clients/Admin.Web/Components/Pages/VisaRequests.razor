@@ -1,0 +1,252 @@
+@page "/visa-requests"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+@inject AuthenticationStateProvider AuthState
+@inject NotificationService Notifications
+
+<SeoHead Title="درخواست ویزا | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="درخواست ویزا" Subtitle="بارگذاری و دریافت اسناد ویزای هر رزرو">
+    <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="LoadReservationsAsync" disabled="@_loading">
+        <RadzenIcon Icon="refresh" />
+        <span>به‌روزرسانی</span>
+    </button>
+</PageHeader>
+
+<div class="th-alert th-alert--info">
+    <RadzenIcon Icon="info" />
+    <span>
+        جریان کامل «درخواست ویزا» هنوز در Backend مدل نشده است؛ این صفحه روی Endpointهای واقعی
+        اسناد رزرو (RustFS با لینک امضاشده) کار می‌کند و برای اتصال آینده آماده است.
+    </span>
+</div>
+
+@if (!_allowed)
+{
+    <div class="th-alert th-alert--warning" role="alert">
+        <RadzenIcon Icon="lock" />
+        <span>برای این صفحه به مجوز <code>reservation.read</code> نیاز دارید.</span>
+    </div>
+}
+else
+{
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>انتخاب رزرو</h2>
+        </div>
+        <div class="th-inline-form">
+            <label class="th-field">
+                <span>رزرو</span>
+                <RadzenDropDown TValue="Guid" Data="@_reservationOptions" TextProperty="Label" ValueProperty="Id" @bind-Value="_reservationId" Placeholder="یک رزرو انتخاب کنید" />
+            </label>
+            <button type="button" class="th-btn th-btn--primary" @onclick="LoadReservationsAsync" disabled="@_loading">نمایش</button>
+        </div>
+    </section>
+
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+
+    @if (_reservationId != Guid.Empty)
+    {
+        <section class="th-card">
+            <div class="th-card-head">
+                <h2>بارگذاری سند ویزا</h2>
+                <span class="th-chip">PDF / JPEG / PNG تا ۵MB</span>
+            </div>
+
+            @if (_canUpload)
+            {
+                <div class="th-upload-row">
+                    <InputFile OnChange="OnFileSelected" accept=".pdf,.jpg,.jpeg,.png" />
+                    @if (_selectedFile is not null)
+                    {
+                        <span class="th-muted">@_selectedFile.Name — @(_fileBytes?.Length ?? 0) بایت</span>
+                    }
+                    <button type="button" class="th-btn th-btn--primary" @onclick="UploadAsync" disabled="@(_saving || _fileBytes is null)">
+                        <RadzenIcon Icon="upload" />
+                        <span>بارگذاری</span>
+                    </button>
+                </div>
+            }
+            else
+            {
+                <p class="th-muted">بارگذاری سند به مجوز <code>reservation.create</code> نیاز دارد.</p>
+            }
+        </section>
+
+        <section class="th-card">
+            <div class="th-card-head">
+                <h2>اسناد بارگذاری‌شده در این نشست</h2>
+            </div>
+
+            @if (_documents.Count == 0)
+            {
+                <p class="th-empty">هنوز سندی برای این رزرو بارگذاری نشده است.</p>
+            }
+            else
+            {
+                <div class="th-table-wrap">
+                    <table class="th-table">
+                        <thead>
+                            <tr>
+                                <th>شناسه سند</th>
+                                <th>نام فایل</th>
+                                <th>لینک موقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var document in _documents)
+                            {
+                                <tr>
+                                    <td><code>@document.Id.ToString()[..8]</code></td>
+                                    <td>@document.Name</td>
+                                    <td><a class="th-link" href="@document.Url" target="_blank" rel="noopener noreferrer">دریافت لینک</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+}
+
+@code {
+    private sealed record ReservationOption(Guid Id, string Label);
+
+    private sealed record UploadedDocument(Guid Id, string Name, string Url);
+
+    private IReadOnlyList<ReservationOption> _reservationOptions = [];
+    private readonly List<UploadedDocument> _documents = [];
+    private IBrowserFile? _selectedFile;
+    private byte[]? _fileBytes;
+    private Guid _reservationId;
+    private bool _allowed;
+    private bool _canUpload;
+    private bool _loading;
+    private bool _saving;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _allowed = state.User.HasPermission(Permissions.ReservationRead);
+        _canUpload = state.User.HasPermission(Permissions.ReservationCreate);
+
+        if (_allowed)
+        {
+            await LoadReservationsAsync();
+        }
+    }
+
+    private async Task LoadReservationsAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Api.GetAsync<PagedResult<ReservationView>>("api/reservations?page=1&pageSize=100");
+            if (result.IsSuccess)
+            {
+                var reservations = result.Value!.Items;
+                _reservationOptions = reservations
+                    .Select(reservation => new ReservationOption(
+                        reservation.Id,
+                        $"{reservation.Code} — {reservation.CustomerEmail} — {reservation.Status}"))
+                    .ToList();
+
+                if (_reservationId == Guid.Empty)
+                {
+                    _reservationId = reservations.FirstOrDefault()?.Id ?? Guid.Empty;
+                }
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task OnFileSelected(InputFileChangeEventArgs args)
+    {
+        _error = null;
+        _selectedFile = args.File;
+        _documents.Clear();
+
+        try
+        {
+            await using var stream = _selectedFile.OpenReadStream(5 * 1024 * 1024);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            _fileBytes = buffer.ToArray();
+        }
+        catch (IOException)
+        {
+            _fileBytes = null;
+            _error = "حجم فایل بیشتر از ۵ مگابایت است.";
+        }
+    }
+
+    private async Task UploadAsync()
+    {
+        if (_reservationId == Guid.Empty || _fileBytes is null || _selectedFile is null)
+        {
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.UploadAsync<DocumentResponse>(
+                $"api/reservations/{_reservationId}/documents",
+                _fileBytes,
+                _selectedFile.Name,
+                _selectedFile.ContentType);
+
+            if (!result.IsSuccess)
+            {
+                _error = result.Error?.Message;
+                return;
+            }
+
+            // Fetch a fresh presigned URL through the Gateway; the bucket stays private.
+            var urlResult = await Api.GetAsync<DocumentResponse>(
+                $"api/reservations/{_reservationId}/documents/{result.Value!.Id}");
+
+            if (urlResult.IsSuccess)
+            {
+                _documents.Insert(0, new UploadedDocument(
+                    urlResult.Value!.Id,
+                    _selectedFile.Name,
+                    urlResult.Value.Url));
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "سند بارگذاری شد",
+                    Detail = "لینک دانلود موقت ساخته شد.",
+                });
+            }
+            else
+            {
+                _error = urlResult.Error?.Message;
+            }
+
+            _fileBytes = null;
+            _selectedFile = null;
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

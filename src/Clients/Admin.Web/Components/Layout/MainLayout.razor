@@ -1,0 +1,137 @@
+@inherits LayoutComponentBase
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IJSRuntime Js
+@inject NavigationManager Navigation
+
+<div class="th-shell">
+    <aside class="th-sidebar">
+        <a class="th-brand" href="/dashboard" aria-label="TravelHub">
+            <span class="th-brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+                    <path d="M3 17.5 29 7l-6.2 18-5.3-6.9L3 17.5Z" fill="currentColor" />
+                    <path d="m29 7-11.5 11.1" stroke="var(--th-brand-accent)" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </span>
+            <span class="th-brand-text">
+                <strong>TravelHub</strong>
+                <small>پنل مدیریت سفر</small>
+            </span>
+        </a>
+
+        <nav class="th-nav" aria-label="منوی اصلی">
+            @foreach (var item in VisibleItems)
+            {
+                <NavLink href="@item.Href" class="th-nav-item" Match="NavLinkMatch.All" ActiveClass="is-active">
+                    <RadzenIcon Icon="@item.Icon" />
+                    <span>@item.Label</span>
+                </NavLink>
+            }
+        </nav>
+
+        <div class="th-sidebar-foot">
+            <div class="th-user-card">
+                <span class="th-avatar" aria-hidden="true">@Initial</span>
+                <div class="th-user-meta">
+                    <strong>@UserName</strong>
+                    <small>@RoleLabel</small>
+                </div>
+            </div>
+            <form method="post" action="/auth/logout">
+                <AntiforgeryToken />
+                <button type="submit" class="th-btn th-btn--ghost th-btn--block">
+                    <RadzenIcon Icon="logout" />
+                    <span>خروج</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="th-main">
+        <header class="th-topbar">
+            <div class="th-topbar-title">
+                <span class="th-topbar-dot" aria-hidden="true"></span>
+                <span>@UserName</span>
+                @if (_user?.GetTenantId() is { } tenantId)
+                {
+                    <span class="th-chip">مستأجر: @tenantId.ToString()[..8]</span>
+                }
+            </div>
+            <div class="th-topbar-actions">
+                <button type="button" class="th-icon-btn" @onclick="ToggleTheme" aria-label="تغییر تم رنگی" title="تغییر تم روشن/تیره">
+                    <RadzenIcon Icon="@ThemeIcon" />
+                </button>
+            </div>
+        </header>
+
+        <main class="th-content">
+            @Body
+        </main>
+    </div>
+</div>
+
+@code {
+    private sealed record NavItem(string Href, string Label, string Icon, string? Permission);
+
+    private static readonly NavItem[] Items =
+    [
+        new("/dashboard", "داشبورد", "dashboard", null),
+        new("/gsas", "شرکت‌های GSA", "business", Permissions.PlatformManageGsas),
+        new("/tenants", "مستأجرها", "apartment", Permissions.TenantRead),
+        new("/users", "کاربران", "group", Permissions.TenantRead),
+        new("/wallets", "کیف پول‌ها", "account_balance_wallet", Permissions.WalletRead),
+        new("/transactions", "تراکنش‌ها", "receipt_long", Permissions.WalletRead),
+        new("/reservations", "رزروها", "book_online", Permissions.ReservationRead),
+        new("/payments", "پرداخت‌ها", "payments", Permissions.PaymentRead),
+        new("/visa-requests", "درخواست ویزا", "description", Permissions.ReservationRead),
+        new("/audit-logs", "گزارش حسابرسی", "history", null),
+    ];
+
+    private ClaimsPrincipal? _user;
+    private string _theme = "light";
+
+    private IEnumerable<NavItem> VisibleItems =>
+        Items.Where(item => item.Permission is null || _user?.HasPermission(item.Permission) == true);
+
+    private string UserName => _user?.GetName() is { Length: > 0 } name ? name : "کاربر";
+
+    private string Initial =>
+        _user?.GetName() is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "T";
+
+    private string RoleLabel => _user switch
+    {
+        null => "",
+        _ when _user.IsPlatformOperator() => "مدیر پلتفرم",
+        _ when _user.GetTenantId() is not null => "کاربر مستأجر",
+        _ when _user.GetGsaId() is not null => "مدیر GSA",
+        _ => "کاربر",
+    };
+
+    private string ThemeIcon => _theme == "dark" ? "light_mode" : "dark_mode";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _user = state.User;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _theme = await Js.InvokeAsync<string>("travelhubTheme.get");
+                StateHasChanged();
+            }
+            catch (JSException)
+            {
+                // Theme stays on the server default if JavaScript is not ready yet.
+            }
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        _theme = await Js.InvokeAsync<string>("travelhubTheme.toggle");
+    }
+}

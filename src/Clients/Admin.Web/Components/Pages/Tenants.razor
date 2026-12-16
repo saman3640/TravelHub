@@ -1,0 +1,381 @@
+@page "/tenants"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+@inject AuthenticationStateProvider AuthState
+@inject NotificationService Notifications
+
+<SeoHead Title="مستأجرها | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="مستأجرها" Subtitle="مشاهده و کنترل وضعیت آژانس‌های مستأجر">
+    <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="ReloadAsync" disabled="@_loading">
+        <RadzenIcon Icon="refresh" />
+        <span>به‌روزرسانی</span>
+    </button>
+</PageHeader>
+
+@if (!_allowed)
+{
+    <div class="th-alert th-alert--warning" role="alert">
+        <RadzenIcon Icon="lock" />
+        <span>برای دیدن مستأجرها به مجوز <code>tenant.read</code> نیاز دارید.</span>
+    </div>
+}
+else if (_onlyOwnTenant)
+{
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+    @if (_ownTenant is not null)
+    {
+        <section class="th-card">
+            <div class="th-card-head">
+                <h2>@_ownTenant.Name</h2>
+                <StatusBadge Status="@_ownTenant.Status" />
+            </div>
+            <dl class="th-dl th-dl--cols">
+                <div><dt>کد</dt><dd><code>@_ownTenant.Code</code></dd></div>
+                <div><dt>شناسه</dt><dd><code>@_ownTenant.Id</code></dd></div>
+                <div><dt>ایمیل</dt><dd>@_ownTenant.Email</dd></div>
+                <div><dt>تلفن</dt><dd>@_ownTenant.Phone</dd></div>
+                <div><dt>نشانی</dt><dd>@_ownTenant.Address</dd></div>
+                <div><dt>تعداد کاربران</dt><dd>@_ownTenant.Users.Count</dd></div>
+            </dl>
+        </section>
+    }
+}
+else
+{
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>ثبت مستأجر جدید</h2>
+        </div>
+        <div class="th-inline-form th-inline-form--wrap">
+            <label class="th-field">
+                <span>شرکت GSA</span>
+                <RadzenDropDown TValue="Guid" Data="@_gsas" TextProperty="Name" ValueProperty="Id" @bind-Value="_gsaId" Placeholder="انتخاب GSA" />
+            </label>
+            <label class="th-field">
+                <span>کد مستأجر</span>
+                <RadzenTextBox @bind-Value="_code" Placeholder="TENANT-01" />
+            </label>
+            <label class="th-field">
+                <span>نام مستأجر</span>
+                <RadzenTextBox @bind-Value="_name" Placeholder="آژانس نمونه" />
+            </label>
+            <label class="th-field">
+                <span>ایمیل تماس</span>
+                <RadzenTextBox @bind-Value="_email" InputType="InputType.Email" Placeholder="ops@example.com" />
+            </label>
+            <label class="th-field">
+                <span>تلفن</span>
+                <RadzenTextBox @bind-Value="_phone" Placeholder="+989121234567" />
+            </label>
+            <label class="th-field">
+                <span>نشانی</span>
+                <RadzenTextBox @bind-Value="_address" Placeholder="تهران، ..." />
+            </label>
+            <button type="button" class="th-btn th-btn--primary" @onclick="CreateAsync" disabled="@_saving">
+                <RadzenIcon Icon="add" />
+                <span>ثبت مستأجر</span>
+            </button>
+        </div>
+    </section>
+
+    @if (_error is not null)
+    {
+        <div class="th-alert th-alert--danger" role="alert">
+            <RadzenIcon Icon="error" />
+            <span>@_error</span>
+        </div>
+    }
+
+    @if (_suspendTenant is not null)
+    {
+        <section class="th-card th-card--warn">
+            <div class="th-card-head">
+                <h2>تعلیق مستأجر @_suspendTenant.Name</h2>
+                <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="() => _suspendTenant = null">انصراف</button>
+            </div>
+            <div class="th-inline-form">
+                <label class="th-field">
+                    <span>دلیل تعلیق</span>
+                    <RadzenTextBox @bind-Value="_suspendReason" Placeholder="دلیل را بنویسید" />
+                </label>
+                <button type="button" class="th-btn th-btn--danger" @onclick="SuspendAsync" disabled="@_saving">ثبت تعلیق</button>
+            </div>
+        </section>
+    }
+
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>فهرست مستأجرها</h2>
+            <span class="th-chip">@_page.TotalCount مورد</span>
+        </div>
+
+        <RadzenDataGrid TItem="TenantView" Data="@_page.Items" AllowPaging="false" AllowSorting="false" class="th-grid">
+            <Columns>
+                <RadzenDataGridColumn TItem="TenantView" Property="Name" Title="نام" Width="22%" />
+                <RadzenDataGridColumn TItem="TenantView" Property="Code" Title="کد" Width="14%">
+                    <Template Context="tenant"><code>@tenant.Code</code></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="TenantView" Property="Status" Title="وضعیت" Width="14%">
+                    <Template Context="tenant"><StatusBadge Status="@tenant.Status" /></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="TenantView" Property="Users" Title="کاربران" Width="10%">
+                    <Template Context="tenant">@tenant.Users.Count</Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="TenantView" Title="عملیات" Width="40%">
+                    <Template Context="tenant">
+                        <div class="th-row-actions">
+                            <a class="th-btn th-btn--ghost th-btn--sm" href="/users?tenantId=@tenant.Id">کاربران</a>
+                            @if (tenant.Status != "Active")
+                            {
+                                <button type="button" class="th-btn th-btn--ghost th-btn--sm" disabled="@_saving" @onclick='() => ChangeStatusAsync(tenant, "activate")'>فعال‌سازی</button>
+                            }
+                            @if (tenant.Status == "Suspended")
+                            {
+                                <button type="button" class="th-btn th-btn--ghost th-btn--sm" disabled="@_saving" @onclick='() => ChangeStatusAsync(tenant, "reactivate")'>بازفعال‌سازی</button>
+                            }
+                            @if (tenant.Status != "Suspended")
+                            {
+                                <button type="button" class="th-btn th-btn--danger-soft th-btn--sm" disabled="@_saving" @onclick="() => _suspendTenant = tenant">تعلیق</button>
+                            }
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+
+        <Pager Page="_page.Page" TotalPages="_page.TotalPages" TotalCount="_page.TotalCount" Loading="_loading" OnChange="LoadAsync" />
+    </section>
+}
+
+@code {
+    private PagedResult<TenantView> _page = new([], 1, 10, 0);
+    private IReadOnlyList<GsaView> _gsas = [];
+    private TenantView? _ownTenant;
+    private TenantView? _suspendTenant;
+    private bool _allowed;
+    private bool _onlyOwnTenant;
+    private bool _loading;
+    private bool _saving;
+    private string? _error;
+    private Guid _gsaId;
+    private string _code = string.Empty;
+    private string _name = string.Empty;
+    private string _email = string.Empty;
+    private string _phone = string.Empty;
+    private string _address = string.Empty;
+    private string _suspendReason = string.Empty;
+    private ClaimsPrincipal? _user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _user = state.User;
+        _allowed = _user.HasPermission(Permissions.TenantRead);
+
+        if (!_allowed)
+        {
+            return;
+        }
+
+        if (_user.IsPlatformOperator())
+        {
+            await LoadGsasAsync();
+            await LoadAsync(1);
+        }
+        else
+        {
+            _onlyOwnTenant = true;
+            await ReloadAsync();
+        }
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (_onlyOwnTenant)
+        {
+            if (_user?.GetTenantId() is not { } tenantId)
+            {
+                _error = "توکن شما به مستأجری متصل نیست.";
+                return;
+            }
+
+            _loading = true;
+            _error = null;
+            try
+            {
+                var result = await Api.GetAsync<TenantView>($"api/tenants/{tenantId}");
+                if (result.IsSuccess)
+                {
+                    _ownTenant = result.Value;
+                }
+                else
+                {
+                    _error = result.Error?.Message;
+                }
+            }
+            finally
+            {
+                _loading = false;
+            }
+
+            return;
+        }
+
+        await LoadAsync(_page.Page);
+    }
+
+    private async Task LoadGsasAsync()
+    {
+        var result = await Api.GetAsync<PagedResult<GsaView>>("api/gsas?page=1&pageSize=100");
+        if (result.IsSuccess)
+        {
+            _gsas = result.Value!.Items;
+        }
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Api.GetAsync<PagedResult<TenantView>>($"api/tenants?page={page}&pageSize=10");
+            if (result.IsSuccess)
+            {
+                _page = result.Value!;
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        if (_gsaId == Guid.Empty || string.IsNullOrWhiteSpace(_code) || string.IsNullOrWhiteSpace(_name)
+            || string.IsNullOrWhiteSpace(_email) || string.IsNullOrWhiteSpace(_phone) || string.IsNullOrWhiteSpace(_address))
+        {
+            _error = "همه فیلدها را کامل کنید و شرکت GSA را انتخاب کنید.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<TenantView>($"api/gsas/{_gsaId}/tenants", new
+            {
+                code = _code.Trim(),
+                name = _name.Trim(),
+                contact = new { email = _email.Trim(), phone = _phone.Trim(), address = _address.Trim() },
+            });
+
+            if (result.IsSuccess)
+            {
+                _code = string.Empty;
+                _name = string.Empty;
+                _email = string.Empty;
+                _phone = string.Empty;
+                _address = string.Empty;
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "مستأجر ثبت شد",
+                    Detail = "مستأجر جدید ایجاد شد و در فهرست نمایش داده می‌شود.",
+                });
+                await LoadAsync(1);
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task ChangeStatusAsync(TenantView tenant, string action)
+    {
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<TenantView>($"api/tenants/{tenant.Id}/{action}");
+            if (result.IsSuccess)
+            {
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "وضعیت تغییر کرد",
+                    Detail = $"وضعیت مستأجر {tenant.Name} به‌روزرسانی شد.",
+                });
+                await LoadAsync(_page.Page);
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task SuspendAsync()
+    {
+        if (_suspendTenant is null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_suspendReason))
+        {
+            _error = "دلیل تعلیق را وارد کنید.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+        try
+        {
+            var result = await Api.PostAsync<TenantView>(
+                $"api/tenants/{_suspendTenant.Id}/suspend",
+                new { reason = _suspendReason.Trim() });
+            if (result.IsSuccess)
+            {
+                _suspendTenant = null;
+                _suspendReason = string.Empty;
+                Notifications.Notify(new NotificationMessage
+                {
+                    Severity = NotificationSeverity.Success,
+                    Summary = "مستأجر معلق شد",
+                    Detail = "وضعیت مستأجر به Suspended تغییر کرد.",
+                });
+                await LoadAsync(_page.Page);
+            }
+            else
+            {
+                _error = result.Error?.Message;
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

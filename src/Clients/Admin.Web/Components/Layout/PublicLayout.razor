@@ -1,0 +1,92 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime Js
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<div class="th-public">
+    <header class="th-public-header">
+        <div class="th-public-header-inner">
+            <a class="th-brand" href="/" aria-label="TravelHub">
+                <span class="th-brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+                        <path d="M3 17.5 29 7l-6.2 18-5.3-6.9L3 17.5Z" fill="currentColor" />
+                        <path d="m29 7-11.5 11.1" stroke="var(--th-brand-accent)" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </span>
+                <span class="th-brand-text">
+                    <strong>TravelHub</strong>
+                    <small>سفر بدون مرز</small>
+                </span>
+            </a>
+
+            <nav class="th-public-nav" aria-label="ناوبری عمومی">
+                <a href="/">خانه</a>
+                <a href="/#features">امکانات</a>
+                <a href="/#roles">نقش‌ها</a>
+                @if (_authenticated)
+                {
+                    <a class="th-btn th-btn--primary th-btn--sm" href="/dashboard">ورود به داشبورد</a>
+                }
+                else
+                {
+                    <a class="th-btn th-btn--primary th-btn--sm" href="/login">ورود به پنل مدیریت</a>
+                }
+                <button type="button" class="th-icon-btn" @onclick="ToggleTheme" aria-label="تغییر تم رنگی">
+                    <RadzenIcon Icon="@ThemeIcon" />
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="th-public-main">
+        @Body
+    </main>
+
+    <footer class="th-public-footer">
+        <div class="th-public-footer-inner">
+            <div>
+                <strong>TravelHub</strong>
+                <p>پلتفرم یکپارچه رزرو سفر، مدیریت آژانس‌ها و کیف پول سازمانی.</p>
+            </div>
+            <div class="th-footer-links">
+                <a href="/">خانه</a>
+                <a href="/login">ورود</a>
+                <a href="/sitemap.xml">نقشه سایت</a>
+                <a href="/robots.txt">robots.txt</a>
+            </div>
+        </div>
+        <div class="th-public-footer-bottom">© 2026 TravelHub — همه حقوق محفوظ است.</div>
+    </footer>
+</div>
+
+@code {
+    private bool _authenticated;
+    private string _theme = "light";
+
+    private string ThemeIcon => _theme == "dark" ? "light_mode" : "dark_mode";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _authenticated = state.User.Identity?.IsAuthenticated == true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _theme = await Js.InvokeAsync<string>("travelhubTheme.get");
+                StateHasChanged();
+            }
+            catch (JSException)
+            {
+            }
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        _theme = await Js.InvokeAsync<string>("travelhubTheme.toggle");
+    }
+}

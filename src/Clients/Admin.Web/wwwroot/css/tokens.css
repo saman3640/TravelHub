@@ -1,0 +1,200 @@
+/*
+ * TravelHub design tokens.
+ * Palette inspiration: the clear aviation blue and warm sunset accent of Iranian travel
+ * sites such as utravs.com. Every colour, radius, shadow and spacing value comes from a
+ * token below, so the light and dark themes stay in sync.
+ */
+
+:root,
+[data-theme="light"] {
+  /* Brand scale — aviation blue */
+  --th-brand-950: #071e38;
+  --th-brand-900: #0b2b4f;
+  --th-brand-800: #0a3a6b;
+  --th-brand-700: #0b5394;
+  --th-brand-600: #0b6bcb;
+  --th-brand-500: #1285e6;
+  --th-brand-400: #38a3f5;
+  --th-brand-300: #7cc4fb;
+  --th-brand-200: #bfe1fd;
+  --th-brand-100: #e6f3fe;
+  --th-brand-50: #f3f9ff;
+
+  /* Accent — warm sunset for highlights and calls to action */
+  --th-accent-600: #ea6a12;
+  --th-accent-500: #fb923c;
+  --th-accent-100: #ffedd5;
+
+  /* Semantic surface tokens */
+  --th-bg: #f2f6fb;
+  --th-surface: #ffffff;
+  --th-surface-soft: #eef4fb;
+  --th-surface-raised: #ffffff;
+  --th-border: #dbe5f0;
+  --th-border-strong: #c3d3e5;
+  --th-text: #10243e;
+  --th-text-muted: #5b6f86;
+  --th-text-subtle: #8296ac;
+  --th-text-on-brand: #ffffff;
+
+  /* Brand surfaces */
+  --th-brand: var(--th-brand-600);
+  --th-brand-hover: var(--th-brand-700);
+  --th-brand-soft: var(--th-brand-100);
+  --th-brand-accent: var(--th-accent-500);
+  --th-on-brand: #ffffff;
+
+  /* Sidebar */
+  --th-sidebar-bg: #0b2b4f;
+  --th-sidebar-bg-soft: #123b66;
+  --th-sidebar-text: #cfe1f5;
+  --th-sidebar-muted: #8fb0d2;
+  --th-sidebar-active-bg: rgba(56, 163, 245, 0.2);
+  --th-sidebar-active-text: #ffffff;
+  --th-sidebar-border: rgba(255, 255, 255, 0.08);
+
+  /* Status */
+  --th-success: #15904a;
+  --th-success-bg: #e4f6ec;
+  --th-warning: #b45309;
+  --th-warning-bg: #fdf1dd;
+  --th-danger: #c81e1e;
+  --th-danger-bg: #fde8e8;
+  --th-info: var(--th-brand-600);
+  --th-info-bg: var(--th-brand-100);
+
+  /* Radii */
+  --th-radius-xs: 6px;
+  --th-radius-sm: 10px;
+  --th-radius-md: 14px;
+  --th-radius-lg: 20px;
+  --th-radius-xl: 28px;
+  --th-radius-full: 999px;
+
+  /* Spacing scale */
+  --th-space-1: 4px;
+  --th-space-2: 8px;
+  --th-space-3: 12px;
+  --th-space-4: 16px;
+  --th-space-5: 24px;
+  --th-space-6: 32px;
+  --th-space-7: 48px;
+  --th-space-8: 64px;
+
+  /* Typography */
+  --th-font-sans: "Vazirmatn", "Tahoma", "Segoe UI", sans-serif;
+  --th-font-mono: "JetBrains Mono", "Consolas", monospace;
+  --th-text-xs: 0.75rem;
+  --th-text-sm: 0.875rem;
+  --th-text-base: 0.95rem;
+  --th-text-lg: 1.1rem;
+  --th-text-xl: 1.35rem;
+  --th-text-2xl: 1.75rem;
+  --th-text-3xl: 2.5rem;
+  --th-leading: 1.75;
+
+  /* Elevation */
+  --th-shadow-sm: 0 1px 2px rgba(11, 43, 79, 0.06), 0 1px 3px rgba(11, 43, 79, 0.08);
+  --th-shadow-md: 0 6px 18px rgba(11, 43, 79, 0.08), 0 2px 6px rgba(11, 43, 79, 0.06);
+  --th-shadow-lg: 0 20px 48px rgba(7, 30, 56, 0.18);
+  --th-focus-ring: 0 0 0 3px rgba(18, 133, 230, 0.35);
+
+  --th-transition: 160ms ease;
+
+  /* Map Radzen CSS variables onto TravelHub tokens */
+  --rz-primary: var(--th-brand);
+  --rz-primary-light: var(--th-brand-300);
+  --rz-primary-lighter: var(--th-brand-100);
+  --rz-primary-dark: var(--th-brand-700);
+  --rz-primary-darker: var(--th-brand-800);
+  --rz-on-primary: var(--th-on-brand);
+  --rz-text-color: var(--th-text);
+  --rz-text-secondary-color: var(--th-text-muted);
+  --rz-text-disabled-color: var(--th-text-subtle);
+  --rz-body-background-color: var(--th-bg);
+  --rz-base-background-color: var(--th-surface);
+  --rz-base-foreground-color: var(--th-text);
+  --rz-border-color: var(--th-border);
+  --rz-border-radius: var(--th-radius-sm);
+  --rz-font-family: var(--th-font-sans);
+  --rz-text-font-family: var(--th-font-sans);
+  --rz-body-font-size: var(--th-text-base);
+  --rz-input-border-radius: var(--th-radius-sm);
+  --rz-card-border-radius: var(--th-radius-md);
+}
+
+[data-theme="dark"] {
+  --th-brand-950: #030a14;
+  --th-brand-900: #06172b;
+  --th-brand-800: #0a2947;
+  --th-brand-700: #0f4373;
+  --th-brand-600: #2b8ce0;
+  --th-brand-500: #4aa3f0;
+  --th-brand-400: #71bcf6;
+  --th-brand-300: #a2d5fb;
+  --th-brand-200: #c9e8fd;
+  --th-brand-100: #1b3554;
+  --th-brand-50: #14273d;
+
+  --th-accent-600: #fb923c;
+  --th-accent-500: #fdba74;
+  --th-accent-100: #3a2a17;
+
+  --th-bg: #081426;
+  --th-surface: #0f2038;
+  --th-surface-soft: #152b47;
+  --th-surface-raised: #142842;
+  --th-border: #223d5e;
+  --th-border-strong: #32557d;
+  --th-text: #e8f1fb;
+  --th-text-muted: #9bb0c8;
+  --th-text-subtle: #7a91ab;
+  --th-text-on-brand: #ffffff;
+
+  --th-brand: #2b8ce0;
+  --th-brand-hover: #4aa3f0;
+  --th-brand-soft: #173250;
+  --th-brand-accent: var(--th-accent-600);
+  --th-on-brand: #ffffff;
+
+  --th-sidebar-bg: #061224;
+  --th-sidebar-bg-soft: #0d2542;
+  --th-sidebar-text: #b9cfe6;
+  --th-sidebar-muted: #7f9cba;
+  --th-sidebar-active-bg: rgba(74, 163, 240, 0.18);
+  --th-sidebar-active-text: #ffffff;
+
+  --th-success: #4ade80;
+  --th-success-bg: #123222;
+  --th-warning: #fbbf24;
+  --th-warning-bg: #3a2c12;
+  --th-danger: #f87171;
+  --th-danger-bg: #3b1a1a;
+  --th-info: #71bcf6;
+  --th-info-bg: #15304e;
+
+  --th-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --th-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --th-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.5);
+  --th-focus-ring: 0 0 0 3px rgba(74, 163, 240, 0.45);
+
+  --rz-primary: var(--th-brand);
+  --rz-primary-light: var(--th-brand-400);
+  --rz-primary-lighter: var(--th-brand-100);
+  --rz-primary-dark: var(--th-brand-700);
+  --rz-primary-darker: var(--th-brand-800);
+  --rz-on-primary: var(--th-on-brand);
+  --rz-text-color: var(--th-text);
+  --rz-text-secondary-color: var(--th-text-muted);
+  --rz-text-disabled-color: var(--th-text-subtle);
+  --rz-body-background-color: var(--th-bg);
+  --rz-base-background-color: var(--th-surface);
+  --rz-base-foreground-color: var(--th-text);
+  --rz-border-color: var(--th-border);
+  --rz-border-radius: var(--th-radius-sm);
+  --rz-font-family: var(--th-font-sans);
+  --rz-text-font-family: var(--th-font-sans);
+  --rz-body-font-size: var(--th-text-base);
+  --rz-input-border-radius: var(--th-radius-sm);
+  --rz-card-border-radius: var(--th-radius-md);
+}

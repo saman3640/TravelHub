@@ -1,0 +1,227 @@
+@page "/dashboard"
+@attribute [Authorize]
+@inject GatewayApiClient Api
+@inject AuthenticationStateProvider AuthState
+
+<SeoHead Title="داشبورد | پنل مدیریت TravelHub" NoIndex="true" />
+
+<PageHeader Title="داشبورد" Subtitle="نمای کلی وضعیت پلتفرم بر اساس مجوزهای حساب شما">
+    <button type="button" class="th-btn th-btn--ghost th-btn--sm" @onclick="LoadAsync" disabled="@_loading">
+        <RadzenIcon Icon="refresh" />
+        <span>به‌روزرسانی</span>
+    </button>
+</PageHeader>
+
+@if (_error is not null)
+{
+    <div class="th-alert th-alert--danger" role="alert">
+        <RadzenIcon Icon="error" />
+        <span>@_error</span>
+    </div>
+}
+
+<div class="th-stat-grid">
+    <article class="th-stat-card">
+        <span class="th-stat-icon th-stat-icon--blue"><RadzenIcon Icon="business" /></span>
+        <div>
+            <small>شرکت‌های GSA</small>
+            <strong>@FormatCount(_gsaCount)</strong>
+        </div>
+    </article>
+    <article class="th-stat-card">
+        <span class="th-stat-icon th-stat-icon--teal"><RadzenIcon Icon="apartment" /></span>
+        <div>
+            <small>مستأجرها</small>
+            <strong>@FormatCount(_tenantCount)</strong>
+        </div>
+    </article>
+    <article class="th-stat-card">
+        <span class="th-stat-icon th-stat-icon--amber"><RadzenIcon Icon="book_online" /></span>
+        <div>
+            <small>رزروها</small>
+            <strong>@FormatCount(_reservationCount)</strong>
+        </div>
+    </article>
+    <article class="th-stat-card">
+        <span class="th-stat-icon th-stat-icon--violet"><RadzenIcon Icon="account_balance_wallet" /></span>
+        <div>
+            <small>کیف پول‌ها</small>
+            <strong>@FormatCount(_walletCount)</strong>
+        </div>
+    </article>
+    <article class="th-stat-card">
+        <span class="th-stat-icon th-stat-icon--rose"><RadzenIcon Icon="payments" /></span>
+        <div>
+            <small>پرداخت‌ها</small>
+            <strong>@FormatCount(_paymentCount)</strong>
+        </div>
+    </article>
+</div>
+
+<div class="th-dashboard-grid">
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>آخرین رزروها</h2>
+            <a class="th-link" href="/reservations">همه رزروها</a>
+        </div>
+
+        @if (_recentReservations.Count == 0)
+        {
+            <p class="th-empty">رزروی برای نمایش وجود ندارد یا به این بخش دسترسی ندارید.</p>
+        }
+        else
+        {
+            <div class="th-table-wrap">
+                <table class="th-table">
+                    <thead>
+                        <tr>
+                            <th>کد</th>
+                            <th>مشتری</th>
+                            <th>مبلغ</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reservation in _recentReservations)
+                        {
+                            <tr>
+                                <td><code>@reservation.Code</code></td>
+                                <td>@reservation.CustomerEmail</td>
+                                <td>@reservation.TotalAmount.ToString("N0") @reservation.Currency</td>
+                                <td><StatusBadge Status="@reservation.Status" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="th-card">
+        <div class="th-card-head">
+            <h2>حساب من</h2>
+            <span class="th-badge th-badge--info">@_identity?.Scope</span>
+        </div>
+
+        <dl class="th-dl">
+            <div>
+                <dt>نام</dt>
+                <dd>@(_identity?.Name ?? "—")</dd>
+            </div>
+            <div>
+                <dt>شناسه کاربر</dt>
+                <dd><code>@(_identity?.Subject ?? "—")</code></dd>
+            </div>
+            <div>
+                <dt>مستأجر</dt>
+                <dd>@(_identity?.TenantId?.ToString() ?? "—")</dd>
+            </div>
+            <div>
+                <dt>GSA</dt>
+                <dd>@(_identity?.GsaId?.ToString() ?? "—")</dd>
+            </div>
+        </dl>
+
+        <div class="th-permission-list">
+            @foreach (var permission in _identity?.Permissions ?? [])
+            {
+                <span class="th-chip">@permission</span>
+            }
+        </div>
+    </section>
+</div>
+
+@code {
+    private CurrentIdentityResponse? _identity;
+    private IReadOnlyList<ReservationView> _recentReservations = [];
+    private int? _gsaCount;
+    private int? _tenantCount;
+    private int? _reservationCount;
+    private int? _walletCount;
+    private int? _paymentCount;
+    private string? _error;
+    private bool _loading = true;
+    private ClaimsPrincipal? _user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _user = state.User;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            var identity = await Api.GetAsync<CurrentIdentityResponse>("identity/me");
+            if (identity.IsSuccess)
+            {
+                _identity = identity.Value;
+            }
+            else
+            {
+                _error = identity.Error?.Message;
+            }
+
+            _gsaCount = null;
+            _tenantCount = null;
+            _reservationCount = null;
+            _walletCount = null;
+            _paymentCount = null;
+            _recentReservations = [];
+
+            if (_user?.HasPermission(Permissions.PlatformManageGsas) == true)
+            {
+                var gsas = await Api.GetAsync<PagedResult<GsaView>>("api/gsas?page=1&pageSize=1");
+                _gsaCount = gsas.IsSuccess ? gsas.Value!.TotalCount : null;
+            }
+
+            if (_user?.HasPermission(Permissions.TenantRead) == true)
+            {
+                if (_user.IsPlatformOperator())
+                {
+                    var tenants = await Api.GetAsync<PagedResult<TenantView>>("api/tenants?page=1&pageSize=1");
+                    _tenantCount = tenants.IsSuccess ? tenants.Value!.TotalCount : null;
+                }
+                else if (_user.GetTenantId() is { } tenantId)
+                {
+                    var tenant = await Api.GetAsync<TenantView>($"api/tenants/{tenantId}");
+                    _tenantCount = tenant.IsSuccess ? 1 : null;
+                }
+            }
+
+            if (_user?.HasPermission(Permissions.ReservationRead) == true)
+            {
+                var reservations = await Api.GetAsync<PagedResult<ReservationView>>("api/reservations?page=1&pageSize=5");
+                if (reservations.IsSuccess)
+                {
+                    _reservationCount = reservations.Value!.TotalCount;
+                    _recentReservations = reservations.Value.Items;
+                }
+            }
+
+            if (_user?.HasPermission(Permissions.WalletRead) == true)
+            {
+                var wallets = await Api.GetAsync<PagedResult<WalletView>>("api/wallets?page=1&pageSize=1");
+                _walletCount = wallets.IsSuccess ? wallets.Value!.TotalCount : null;
+            }
+
+            if (_user?.HasPermission(Permissions.PaymentRead) == true)
+            {
+                var payments = await Api.GetAsync<PagedResult<PaymentView>>("api/payments?page=1&pageSize=1");
+                _paymentCount = payments.IsSuccess ? payments.Value!.TotalCount : null;
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string FormatCount(int? count) =>
+        count is { } value ? value.ToString("N0") : "—";
+}

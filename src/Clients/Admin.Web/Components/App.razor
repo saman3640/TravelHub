@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <meta name="theme-color" content="#0b6bcb" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+    <link id="radzen-theme" rel="stylesheet" href="/_content/Radzen.Blazor/css/default.css" />
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <ImportMap />
+    <HeadOutlet @rendermode="InteractiveServer" />
+    <script>
+        (function () {
+            var theme = 'light';
+            try { theme = localStorage.getItem('th-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { }
+            document.documentElement.setAttribute('data-theme', theme);
+            var link = document.getElementById('radzen-theme');
+            if (link) {
+                link.setAttribute('href', '/_content/Radzen.Blazor/css/' + (theme === 'dark' ? 'dark.css' : 'default.css'));
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <div id="blazor-error-ui" data-nosnippet>
+        خطایی رخ داد. لطفاً صفحه را دوباره بارگذاری کنید.
+        <a href="." class="reload">بارگذاری مجدد</a>
+        <span class="dismiss">✕</span>
+    </div>
+    <script src="/_content/Radzen.Blazor/Radzen.Blazor.js"></script>
+    <script src="/js/theme.js"></script>
+    <script src="/_framework/blazor.web.js"></script>
+</body>
+
+</html>
