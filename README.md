@@ -2,7 +2,7 @@
 
 پلتفرم توزیع و رزرو خدمات سفر برای کسب‌وکارها (B2B). آژانس‌های مسافرتی، GSA و کاربران آن‌ها از طریق این پلتفرم پرواز، هتل، ویزا و کیف پول را مدیریت می‌کنند.
 
-> وضعیت فعلی: **Phase 0 (برنامه‌ریزی و معماری) و Phase 1 (مدل دامنه) کامل شده‌اند.** هیچ سرویس اجرایی هنوز وجود ندارد. وضعیت دقیق در [PROJECT_STATUS.md](PROJECT_STATUS.md) است.
+> وضعیت فعلی: **Phase 0 تا Phase 16 کامل شده‌اند** (سرویس‌های API، Gateway، Kubernetes، Testing/CI و پنل Blazor Admin). وضعیت دقیق در [PROJECT_STATUS.md](PROJECT_STATUS.md) است.
 
 ## مدل سازمانی
 
@@ -45,7 +45,10 @@ dotnet build TravelHub.sln
 dotnet test TravelHub.sln
 
 # اجرای کل محیط (از Phase 13 به بعد)
-# docker compose -f deploy/compose/docker-compose.yml up -d
+# docker compose up -d --build
+
+# اجرای پنل مدیریت (Gateway روی 18088 باید بالا باشد)
+dotnet run --project src/Clients/Admin.Web/Admin.Web.csproj --urls http://127.0.0.1:5180
 ```
 
 ## ساختار مخزن

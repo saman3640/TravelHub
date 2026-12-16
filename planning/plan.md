@@ -42,7 +42,7 @@
 | 13 | Docker Compose | محیط کامل با Health Check | ✅ |
 | 14 | Kubernetes | Manifest و Helm | ✅ کامل |
 | 15 | Testing & CI/CD | Testcontainers، Pipeline | ✅ کامل |
-| 16 | Blazor Admin | پنل مدیریتی متصل به API | ⬜ |
+| 16 | Blazor Admin | پنل مدیریتی متصل به API | ✅ کامل |
 | 17 | Final Review | گزارش نهایی، Performance، امنیت | ⬜ |
 
 ---
@@ -99,7 +99,7 @@ Phase 0 ──► Phase 1 ──► Phase 4 (لایه‌بندی) ──► Phas
 
 ## 6. وضعیت فعلی (آخرین به‌روزرسانی: 2026-12-16)
 
-Phase 0 تا Phase 15 کامل شدند.
+Phase 0 تا Phase 16 کامل شدند.
 
 - گزارش Phase 0: [phase-00-environment-and-architecture.md](phase-00-environment-and-architecture.md)
 - گزارش Phase 1: [phase-01-domain-modeling.md](phase-01-domain-modeling.md)
@@ -110,8 +110,9 @@ Phase 0 تا Phase 15 کامل شدند.
 - گزارش Phase 13: [phase-13-docker-compose.md](phase-13-docker-compose.md)
 - گزارش Phase 14: [phase-14-kubernetes.md](phase-14-kubernetes.md)
 - گزارش Phase 15: [phase-15-testing-cicd.md](phase-15-testing-cicd.md)
+- گزارش Phase 16: [phase-16-blazor-admin.md](phase-16-blazor-admin.md)
 
-Build سبز (0 Warning) و 165 تست سبز (103 Unit و 62 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی). قدم بعدی: **Phase 16 — Blazor Admin**. جزئیات Phase 14 و 15 در [phase-14-kubernetes.md](phase-14-kubernetes.md) و [phase-15-testing-cicd.md](phase-15-testing-cicd.md).
+Build سبز (0 Warning) و 170 تست سبز (107 Unit و 63 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی). قدم بعدی: **Phase 17 — Final Review**. جزئیات Phase 16 در [phase-16-blazor-admin.md](phase-16-blazor-admin.md).
 
 - گزارش Phase 6: [phase-06-wallet-payment.md](phase-06-wallet-payment.md)
 - گزارش Phase 7: [phase-07-network-communications.md](phase-07-network-communications.md)

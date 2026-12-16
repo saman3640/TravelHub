@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-16 — پایان Phase 15
+آخرین به‌روزرسانی: 2026-12-16 — پایان Phase 16
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 15 — Testing & CI/CD (تمام شده)؛ فاز بعد Phase 16 — Blazor Admin |
-| فازهای کامل‌شده | Phase 0 تا Phase 15 |
-| سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) |
-| پروژه‌های Solution | 34 (11 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
+| فاز جاری | Phase 16 — Blazor Admin (تمام شده)؛ فاز بعد Phase 17 — Final Review |
+| فازهای کامل‌شده | Phase 0 تا Phase 16 |
+| سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) + پنل Admin.Web |
+| پروژه‌های Solution | 41 (13 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 1 Client، 1 Gateway، 10 Unit Test، 1 Integration Test) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (165 تست: 103 Unit + 62 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی) |
+| Unit + Integration Test | موفق (170 تست: 107 Unit + 63 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -30,6 +30,18 @@
 | SQL Server محلی | سرویس `MSSQLSERVER` و `MSSQL$SQLEXPRESS` فعال، `sqlcmd` در دسترس (رمز در مخزن ثبت نمی‌شود) | ✅ |
 | Redis / RustFS / Elasticsearch (Docker) | در حال اجرا روی 6379، 9000، 9200 | ✅ |
 | Observability Stack (Docker) | Collector 4317/8889، Tempo 13200، Prometheus 9090، Grafana 3000، Kibana 5601 | ✅ |
+
+## آنچه ساخته شده است (Phase 16)
+
+- `src/Clients/Admin.Web`: Blazor Web App (Interactive Server) با اتصال فقط از طریق YARP Gateway؛ صفحات Login، Dashboard، GSA، Tenant، User، Wallet، Transactions، Reservations، Payment، Visa Requests، Audit Logs.
+- احراز هویت با Cookie رمزنگاری‌شده و Claimهای JWT؛ `GatewayApiClient` توکن را با Refresh Token در حافظه‌ی Circuit تازه می‌کند؛ هیچ توکنی در JavaScript یا Log نیست.
+- Radzen.Blazor 13.8.0 (MIT)؛ توکن‌های طراحی در `wwwroot/css/tokens.css` با پالت آبی/نارنجی الهام‌گرفته از utravs.com و دو تم `light`/`dark` با ذخیره در `localStorage`.
+- زیرساخت SEO بخش عمومی: `SeoHead` (title، description، canonical، OpenGraph، Twitter، JSON-LD)، `robots.txt`، `sitemap.xml`، `og-cover.svg`؛ صفحات Admin با `noindex, nofollow`.
+- SignalR از Gateway برای به‌روزرسانی زنده وضعیت رزرو و اشتراک گروهی بر اساس مستأجر.
+- ۴ تست واحد `Admin.UnitTests` برای `JwtClaimsReader` و ۱ تست یکپارچه برای لیست کیف پول.
+- اصلاح خطای واقعی EF Core در `WalletRepository.ListAllAsync` (`OrderBy` روی Owned Type `Currency`) که باعث `500` در لیست کیف پول می‌شد.
+- بررسی زنده: `/` با SEO، `/robots.txt`، `/sitemap.xml`، ریدایرکت `/dashboard`، ورود با `agent@travelhub.test` و نمایش ۴ رزرو فقط از مستأجر خودش.
+- [blazor-admin.md](docs/learning/blazor-admin.md)، [ADR-012](docs/decisions/ADR-012-blazor-admin.md)
 
 ## آنچه ساخته شده است (Phase 15)
 
@@ -174,7 +186,8 @@
 
 | مورد | فاز |
 | --- | --- |
-| Blazor Admin | Phase 16 |
+| استقرار Admin.Web در Compose/Kubernetes | Phase 17 |
+| Audit Log و مدل کامل Visa Request | Phase 17 |
 | بررسی نهایی، Performance و امنیت | Phase 17 |
 
 ## ریسک‌های شناسایی‌شده
@@ -187,6 +200,6 @@
 
 ## قدم بعدی
 
-Phase 16: Blazor Admin (پنل مدیریتی متصل به API). جزئیات: `planning/phase-16-blazor-admin.md`. گزارش‌های Phase 14 و 15: `planning/phase-14-kubernetes.md` و `planning/phase-15-testing-cicd.md`.
+Phase 17: Final Review (بازبینی معماری، امنیت، Performance و گزارش نهایی). جزئیات: `planning/phase-17-final-review.md`. گزارش Phase 16: `planning/phase-16-blazor-admin.md`.
 
 بدهی فنی Phase 12 (Alerting/SLO، نبود Instrumentation برای EF/Redis، ذخیره‌سازی Local در Tempo، Sampling پیش‌فرض ۱.۰ و ...) در [planning/phase-12-observability.md](planning/phase-12-observability.md) بخش 8 ثبت شده است.

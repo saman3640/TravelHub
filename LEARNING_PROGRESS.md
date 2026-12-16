@@ -206,6 +206,21 @@
 | GitLab CI و مراحل Pipeline | `docs/learning/cicd.md` | `.gitlab-ci.yml` | ✅ |
 | مقایسه GitLab CI با GitHub Actions | `docs/learning/cicd.md` | — | ✅ |
 
+## Phase 16 — Blazor Admin
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Blazor Web App و Interactive Server | `docs/learning/blazor-admin.md` | `src/Clients/Admin.Web/Program.cs`، `Components/App.razor` | ✅ |
+| ورود با Cookie و Claimهای JWT | `docs/learning/blazor-admin.md` | `Auth/AuthEndpoints.cs`، `Security/JwtClaimsReader.cs` | ✅ |
+| اتصال فقط از Gateway و Refresh توکن | `docs/learning/blazor-admin.md` | `Services/GatewayApiClient.cs` | ✅ |
+| Authorization در UI در برابر API | `docs/learning/blazor-admin.md` | `Components/Layout/MainLayout.razor`، `TenantScope` در API | ✅ |
+| Radzen و DataGrid/فرم/اعلان | `docs/learning/blazor-admin.md` | `Components/Pages/*.razor` | ✅ |
+| توکن طراحی، دو تم و RTL | `docs/learning/blazor-admin.md` | `wwwroot/css/tokens.css`، `wwwroot/css/app.css`، `wwwroot/js/theme.js` | ✅ |
+| زیرساخت SEO | `docs/learning/blazor-admin.md` | `Components/Shared/SeoHead.razor`، `Services/SeoEndpoints.cs` | ✅ |
+| SignalR از Gateway | `docs/learning/blazor-admin.md` | `Services/ReservationRealtimeService.cs`، `Pages/Reservations.razor` | ✅ |
+| تست واحد Claimخوان توکن | `docs/learning/blazor-admin.md` | `tests/UnitTests/Admin.UnitTests/JwtClaimsReaderTests.cs` | ✅ |
+| ADR-012 | `docs/decisions/ADR-012-blazor-admin.md` | کل `src/Clients/Admin.Web` | ✅ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
@@ -220,5 +235,4 @@
 | 13 | Dockerfile چندمرحله‌ای، Compose، Health Check، Volume | ✅
 | 14 | Pod، Deployment، Service، ConfigMap، Secret، Ingress، HPA | ✅ |
 | 15 | استراتژی تست، Testcontainers، Contract Test، GitLab CI | ✅ |
-| 16 | Blazor Web App، اتصال به API |
-| 17 | بررسی نهایی، Performance، امنیت، Cod Review |
+| 17 | بررسی نهایی، Performance، امنیت، Code Review |

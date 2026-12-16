@@ -21,6 +21,7 @@
 | [ADR-009](ADR-009-in-process-mediator.md) | Mediator داخلی به‌جای MediatR | پذیرفته |
 | [ADR-010](ADR-010-token-service.md) | سرویس توکن: JWT + Identity.Api به‌جای OpenIddict کامل | پذیرفته |
 | [ADR-011](ADR-011-kubernetes-service-discovery.md) | Service Discovery در Kubernetes: DNS بومی به‌جای Consul | پذیرفته |
+| [ADR-012](ADR-012-blazor-admin.md) | پنل مدیریت Blazor، Radzen، توکن طراحی، دو تم و SEO | پذیرفته |
 
 ## وضعیت‌های ممکن
 
