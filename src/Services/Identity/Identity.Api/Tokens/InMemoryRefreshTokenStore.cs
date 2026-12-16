@@ -6,14 +6,6 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Identity.Api.Tokens;
 
-public interface IRefreshTokenStore
-{
-    /// <summary>A refresh token is valid once. Consuming it also removes it.</summary>
-    string Create(Guid userId, out DateTimeOffset expiresAt);
-
-    bool TryConsume(string token, out Guid userId);
-}
-
 /// <summary>
 /// Refresh tokens live in memory and are single use: a successful refresh returns a new
 /// one. A restart signs everybody out. A clustered deployment needs a shared store;

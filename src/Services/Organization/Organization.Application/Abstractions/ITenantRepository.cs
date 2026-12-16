@@ -20,5 +20,3 @@ public interface ITenantRepository
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }
-
-public sealed record TenantStatusFilter(Guid? GsaId, string? Status);

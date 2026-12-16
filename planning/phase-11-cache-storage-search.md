@@ -46,7 +46,7 @@ Cache Aside، TTL، Invalidation، Cache Stampede، ذخیره‌سازی شیء
 
 ### Reservation
 
-- `Reservation.Application`: `Abstractions/IReservationSearchIndex.cs` (و `NullReservationSearchIndex`)، `Queries/SearchReservationsQuery`، `Handlers/SearchReservationsHandler`، `ReservationSearchMapper`، به‌روزرسانی Index در چهار هندلر نوشتن؛ ثبت Null در DI.
+- `Reservation.Application`: `Abstractions/IReservationSearchIndex.cs` و `Abstractions/NullReservationSearchIndex.cs`، `Queries/SearchReservationsQuery`، `Handlers/SearchReservationsHandler`، `ReservationSearchMapper`، به‌روزرسانی Index در چهار هندلر نوشتن؛ ثبت Null در DI.
 - `Reservation.Infrastructure`: `Search/ElasticsearchReservationSearchIndex.cs`، `Search/ReservationSearchExtensions.cs` (`AddReservationSearch`)؛ ارجاع به `BuildingBlocks.Search` و Packageهای `Microsoft.Extensions.Configuration.Binder` و `Microsoft.Extensions.Http`.
 - `Reservation.Api`: `Documents/DocumentEndpoints.cs`، `Get /api/reservations/search` در `ReservationEndpoints.cs`، به‌روزرسانی Index در دو Consumer، `Program.cs` و `appsettings.json` (بخش‌های `Storage` و `Search`).
 

@@ -49,7 +49,7 @@
 
 - `Realtime/ReservationSocketEndpoints.cs`: WebSocket خام با Monitor برای Close، بستن تمیز با Timeout و ارسال `{ code }` در صورت `DomainException`.
 - `Realtime/ReservationHub.cs` و `Realtime/SignalRReservationNotifier.cs`.
-- `Reservation.Application/Abstractions/IReservationNotifier.cs`: Interface + `NoOpReservationNotifier`.
+- `Reservation.Application/Abstractions/IReservationNotifier.cs` و `NoOpReservationNotifier.cs`: Interface و پیاده‌سازی پیش‌فرض در فایل‌های جدا.
 - `Handlers/ReservationHandlers.cs`: اعلان تغییر وضعیت بعد از Confirm/Cancel/Fail.
 - `Program.cs`: `AddSignalR()`، `UseWebSockets()`، `MapHub` و `MapReservationSocketEndpoints()`.
 

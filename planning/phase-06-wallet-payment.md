@@ -35,7 +35,7 @@ Deposit بدون محافظ بود: یک Timeout و تلاش دوباره، پو
 
 ### Application
 
-- `Abstractions/IPaymentRepository.cs`، `Abstractions/IIdempotencyStore.cs` (شامل `IPaymentProvider`).
+- `Abstractions/IPaymentRepository.cs`، `Abstractions/IIdempotencyStore.cs`، `Abstractions/IPaymentProvider.cs` (`IPaymentProvider` + `PaymentCharge` + `PaymentProviderResult`).
 - `Commands/WalletCommands.cs`: `IdempotencyKey` برای Deposit/Transfer + `WithdrawFundsCommand`، `ReverseDepositCommand`، `CreatePaymentCommand`.
 - `Handlers/WalletHandlers.cs`: Deposit/Withdraw/Transfer/Reverse با `IdempotentOperation`.
 - `Handlers/PaymentHandlers.cs`: ساخت پرداخت، خواندن، لیست.
