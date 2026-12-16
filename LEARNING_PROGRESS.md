@@ -178,6 +178,34 @@
 | Dashboard در Grafana و Log در Kibana | `docs/learning/observability.md` | `deploy/grafana/dashboards/*.json` | ✅ |
 | تست | `docs/learning/observability.md` | `ObservabilityTests` | ✅ |
 
+## Phase 14 — Kubernetes
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| Pod، Deployment و ReplicaSet | `docs/learning/kubernetes.md` | `deploy/kubernetes/apps/*.yaml` | ✅ |
+| Service، DNS و Load Balancing | `docs/learning/kubernetes.md` | `deploy/kubernetes/apps/gateway.yaml`، `configmap.yaml` | ✅ |
+| مقایسه با Consul و Service Discovery بومی | `docs/decisions/ADR-011-kubernetes-service-discovery.md` | `deploy/kubernetes/configmap.yaml` (`Consul__Enabled=false`) | ✅ |
+| Namespace، ConfigMap و Secret | `docs/learning/kubernetes.md` | `deploy/kubernetes/namespace.yaml`، `configmap.yaml`، `secret.example.yaml` | ✅ |
+| StatefulSet و PVC برای داده | `docs/learning/kubernetes.md` | `deploy/kubernetes/infrastructure/postgres.yaml`، `rabbitmq.yaml`، `rustfs.yaml` | ✅ |
+| Liveness/Readiness/Startup Probe | `docs/learning/kubernetes.md` | `BuildingBlocks.Web/Health/HealthEndpointExtensions.cs`، `BuildingBlocks.Persistence/DatabaseHealthCheck.cs` | ✅ |
+| Resource Request/Limit و HPA | `docs/learning/kubernetes.md` | `deploy/kubernetes/apps/hpa.yaml`، manifestهای سرویس‌ها | ✅ |
+| Ingress برای Gateway | `docs/learning/kubernetes.md` | `deploy/kubernetes/apps/gateway.yaml` | ✅ |
+| Helm Chart | `docs/learning/kubernetes.md` | `deploy/helm/travelhub/Chart.yaml`، `values.yaml`، `templates/*.yaml` | ✅ |
+| اجرای واقعی روی kind و E2E | `docs/learning/kubernetes.md`، `tests/e2e/scenarios.sh` | Cluster `travelhub`، ۹ Pod Running، `SCENARIO1_OK`/`SCENARIO2_OK` | ✅ |
+
+## Phase 15 — Testing & CI/CD
+
+| مفهوم | مستند | کد | وضعیت |
+| --- | --- | --- | --- |
+| هرم تست و مرز Unit/Integration | `docs/learning/testing-strategy.md` | `tests/UnitTests`، `tests/IntegrationTests` | ✅ |
+| Testcontainers برای PostgreSQL | `docs/learning/testing-strategy.md` | `tests/IntegrationTests/TravelHub.Api.IntegrationTests/PostgresFixture.cs` | ✅ |
+| سرویس‌های واقعی Redis/RustFS/Elasticsearch | `docs/learning/testing-strategy.md` | `tests/IntegrationTests/TravelHub.Api.IntegrationTests/RealInfrastructureTests.cs` | ✅ |
+| Contract Test پیام و OpenAPI | `docs/learning/testing-strategy.md` | `tests/IntegrationTests/TravelHub.Api.IntegrationTests/ContractTests.cs` | ✅ |
+| Architecture Test و نام‌گذاری | `docs/learning/testing-strategy.md` | `tests/UnitTests/Architecture.UnitTests/LayerBoundaryTests.cs`، `NamingConventionTests.cs` | ✅ |
+| E2E سناریوهای رزرو موفق و شکست | `docs/learning/testing-strategy.md` | `tests/e2e/scenarios.sh` | ✅ |
+| GitLab CI و مراحل Pipeline | `docs/learning/cicd.md` | `.gitlab-ci.yml` | ✅ |
+| مقایسه GitLab CI با GitHub Actions | `docs/learning/cicd.md` | — | ✅ |
+
 ## فازهای آینده (خلاصه موضوعات)
 
 | فاز | موضوعات یادگیری |
@@ -190,7 +218,7 @@
 | 9 | Saga، State Machine، Compensation، Eventual Consistency |
 | 10 | YARP، Consul، Health Check، Load Balancing |
 | 13 | Dockerfile چندمرحله‌ای، Compose، Health Check، Volume | ✅
-| 14 | Pod، Deployment، Service، ConfigMap، Secret، Ingress، HPA |
-| 15 | استراتژی تست، Testcontainers، Contract Test، GitLab CI |
+| 14 | Pod، Deployment، Service، ConfigMap، Secret، Ingress، HPA | ✅ |
+| 15 | استراتژی تست، Testcontainers، Contract Test، GitLab CI | ✅ |
 | 16 | Blazor Web App، اتصال به API |
 | 17 | بررسی نهایی، Performance، امنیت، Cod Review |

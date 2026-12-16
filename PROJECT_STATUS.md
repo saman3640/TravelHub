@@ -1,17 +1,17 @@
 # وضعیت پروژه TravelHub
 
-آخرین به‌روزرسانی: 2026-12-15 — پایان Phase 12
+آخرین به‌روزرسانی: 2026-12-16 — پایان Phase 15
 
 ## خلاصه
 
 | مورد | مقدار |
 | --- | --- |
-| فاز جاری | Phase 13 — Docker Compose (تمام شده) |
-| فازهای کامل‌شده | Phase 0 تا Phase 12 |
+| فاز جاری | Phase 15 — Testing & CI/CD (تمام شده)؛ فاز بعد Phase 16 — Blazor Admin |
+| فازهای کامل‌شده | Phase 0 تا Phase 15 |
 | سرویس‌های اجرایی | 5 (Identity، Organization، Reservation، Wallet، Gateway) |
 | پروژه‌های Solution | 34 (11 BuildingBlocks، 3 Domain، 3 Application، 3 Infrastructure، 4 Api، 1 Contracts، 1 Labs، 9 تست) |
 | Build | موفق — 0 Warning، 0 Error |
-| Unit + Integration Test | موفق (139 تست، 54 روی PostgreSQL و 3 روی Redis/RustFS/Elasticsearch واقعی) |
+| Unit + Integration Test | موفق (165 تست: 103 Unit + 62 Integration؛ شامل 3 تست روی Redis/RustFS/Elasticsearch واقعی) |
 | شاخه Git | `develop` |
 
 ## وضعیت محیط
@@ -22,6 +22,8 @@
 | Runtime های نصب‌شده | 6.0.33، 8.0.28، 9.0.17، 10.0.9 | ✅ |
 | Docker | 29.9.3 (Docker Desktop) | ✅ |
 | Docker Compose | v5.7.1 | ✅ |
+| Kubernetes (kind) | kind v0.33.0، Kubernetes v1.37.0 | ✅ (Cluster محلی `travelhub`، ۹ Pod Running) |
+| Helm | v3.16.4 | ✅ |
 | Git | 2.56.0.windows.2 | ✅ |
 | PostgreSQL | کلاستر موقت روی پورت 55433 برای تست‌ها اجرا شد + Compose Container روی 55432 | ✅ |
 | PostgreSQL 18 محلی | سرویس `postgresql-x64-18` روی 5432 فعال (رمز در مخزن ثبت نمی‌شود) | ✅ |
@@ -29,12 +31,30 @@
 | Redis / RustFS / Elasticsearch (Docker) | در حال اجرا روی 6379، 9000، 9200 | ✅ |
 | Observability Stack (Docker) | Collector 4317/8889، Tempo 13200، Prometheus 9090، Grafana 3000، Kibana 5601 | ✅ |
 
+## آنچه ساخته شده است (Phase 15)
+
+- `.gitlab-ci.yml` با ده مرحله: Restore → Build → Unit → Integration → Architecture → Contract → E2E → Docker → Publish → Deploy؛ سرویس‌های Postgres/Redis/RustFS/Elasticsearch و Docker-in-Docker برای E2E/Docker. Pipeline YAML اعتبارسنجی شد و همه‌ی مراحل با همان دستورها محلی سبز شدند (GitLab Runner روی این ماشین نبود).
+- `ContractTests`: قفل کردن JSON رویداد `PaymentCompletedIntegrationEvent`، فیلدهای `IIntegrationEvent` و مسیرهای Reservation در OpenAPI.
+- `NamingConventionTests`: نام Command/Query/Handler طبق قرارداد پروژه.
+- `tests/e2e/scenarios.sh`: دو سناریوی کامل از Gateway؛ روی Kubernetes محلی خروجی `SCENARIO1_OK` و `SCENARIO2_OK`.
+- مسیر Testcontainers با `TRAVELHUB_TESTCONTAINERS=true` واقعاً اجرا شد: 59 Passed، 3 Skipped (تست‌های Redis/RustFS/Elasticsearch که Env آن‌ها ست نشده بود)، 0 Failed.
+- 165 تست سبز (103 Unit + 62 Integration)، 0 Failed، 0 Skipped.
+- [testing-strategy.md](docs/learning/testing-strategy.md)، [cicd.md](docs/learning/cicd.md)
+
+## آنچه ساخته شده است (Phase 14)
+
+- `deploy/kubernetes/`: Namespace، ConfigMap، Secret نمونه، StatefulSet/Service/PVC برای PostgreSQL و RabbitMQ، Deployment/Service برای Redis و RustFS، پنج سرویس با Probe، Ingress برای Gateway، HPA برای Reservation و Wallet و `kustomization.yaml`.
+- `deploy/helm/travelhub/`: Chart کامل لایه‌ی برنامه با `values.yaml` و Templateهای Deployment/Service/ConfigMap/Ingress/HPA.
+- Endpointهای `/health/live` و `/health/ready`: در `BuildingBlocks.Web` و `DatabaseHealthCheck<TContext>` در `BuildingBlocks.Persistence`؛ سه API دیتابیس‌دار Check واقعی دارند.
+- Cluster محلی kind (Kubernetes v1.37.0) با ۹ Pod Running/Ready بالا آمد؛ `helm lint`/`helm template` و `kubectl kustomize`/`kubectl apply --dry-run=server` سبز شدند؛ Gateway از طریق `port-forward` روی `18088` پاسخ `200` داد و سناریوی E2E کامل شد.
+- [ADR-011](docs/decisions/ADR-011-kubernetes-service-discovery.md) و [kubernetes.md](docs/learning/kubernetes.md)
+
 ## آنچه ساخته شده است (Phase 13)
 - `deploy/docker/Dockerfile`: multi-stage build، `USER $APP_UID`، curl برای healthcheck
 - `docker-compose.yml`: 13 سرویس، Profile `observability`، migrate-on-startup در 5 API، env `Gateway__StaticDestinations__<svc>__0`
 - Scenario 1 و 2 از 바깥 اجرای شد (`SCENARIO1_OK`, `SCENARIO2_OK`)
 - Image sizes: gateway 356MB، identity 362MB، organization 374MB، wallet 381MB، reservation 383MB
-- 139	test سبز (Unit 82 + Integration 57)」
+- آمار کامل تست در پایان Phase 15: 165 تست سبز (103 Unit + 62 Integration)
 
 ## آنچه ساخته شده است (Phase 12)
 
@@ -154,9 +174,8 @@
 
 | مورد | فاز |
 | --- | --- |
-| Docker Compose و Kubernetes | Phase 13–14 |
-| CI/CD و پایان پروژه | Phase 15، 17 |
 | Blazor Admin | Phase 16 |
+| بررسی نهایی، Performance و امنیت | Phase 17 |
 
 ## ریسک‌های شناسایی‌شده
 
@@ -168,6 +187,6 @@
 
 ## قدم بعدی
 
-Phase 13: Docker Compose (Dockerfile چندمرحله‌ای، Health Check، Volume و اجرای کامل سرویس‌ها). جزئیات: `planning/phase-13-docker-compose.md`.
+Phase 16: Blazor Admin (پنل مدیریتی متصل به API). جزئیات: `planning/phase-16-blazor-admin.md`. گزارش‌های Phase 14 و 15: `planning/phase-14-kubernetes.md` و `planning/phase-15-testing-cicd.md`.
 
 بدهی فنی Phase 12 (Alerting/SLO، نبود Instrumentation برای EF/Redis، ذخیره‌سازی Local در Tempo، Sampling پیش‌فرض ۱.۰ و ...) در [planning/phase-12-observability.md](planning/phase-12-observability.md) بخش 8 ثبت شده است.
