@@ -1,6 +1,7 @@
 using BuildingBlocks.Observability;
 using System.Threading.RateLimiting;
 using BuildingBlocks.Web;
+using BuildingBlocks.Web.Health;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using TravelHub.Gateway;
@@ -58,7 +59,7 @@ var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseRateLimiter();
-app.MapHealthChecks("/health");
+app.MapTravelHubHealthChecks();
 app.MapReverseProxy();
 
 app.Run();
