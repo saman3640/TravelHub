@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallet
+  namespace: travelhub
+  labels:
+    app.kubernetes.io/name: wallet
+    app.kubernetes.io/part-of: travelhub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wallet
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wallet
+        app.kubernetes.io/part-of: travelhub
+    spec:
+      containers:
+        - name: wallet
+          image: travelhub/wallet:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: travelhub-config
+          env:
+            - name: ConnectionStrings__Wallet
+              valueFrom:
+                secretKeyRef:
+                  name: travelhub-secrets
+                  key: ConnectionStrings__Wallet
+            - name: RabbitMq__Password
+              valueFrom:
+                secretKeyRef:
+                  name: travelhub-secrets
+                  key: RABBITMQ_PASSWORD
+            - name: Authentication__SigningKey
+              valueFrom:
+                secretKeyRef:
+                  name: travelhub-secrets
+                  key: Authentication__SigningKey
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            timeoutSeconds: 3
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8080
+            timeoutSeconds: 3
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8080
+            timeoutSeconds: 3
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wallet
+  namespace: travelhub
+  labels:
+    app.kubernetes.io/name: wallet
+    app.kubernetes.io/part-of: travelhub
+spec:
+  selector:
+    app.kubernetes.io/name: wallet
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

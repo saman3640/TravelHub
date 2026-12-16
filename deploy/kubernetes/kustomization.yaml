@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# secret.example.yaml is intentionally NOT listed. Create the real Secret first:
+#   kubectl create namespace travelhub
+#   kubectl create secret generic travelhub-secrets -n travelhub --from-literal=...
+# then run:
+#   kubectl apply -k deploy/kubernetes
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - infrastructure/postgres.yaml
+  - infrastructure/rabbitmq.yaml
+  - infrastructure/redis.yaml
+  - infrastructure/rustfs.yaml
+  - apps/identity.yaml
+  - apps/organization.yaml
+  - apps/reservation.yaml
+  - apps/wallet.yaml
+  - apps/gateway.yaml
+  - apps/hpa.yaml
