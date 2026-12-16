@@ -1,6 +1,6 @@
 # معماری استقرار
 
-> وضعیت: طراحی. Compose در Phase 13 و Kubernetes در Phase 14 ساخته می‌شود.
+> وضعیت: پیاده‌سازی‌شده. Compose در Phase 13 و Kubernetes/Helm در Phase 14 ساخته شد.
 
 ## ۱. مسیر تکامل
 
@@ -96,6 +96,8 @@ docker compose --profile full up -d            # همه
 4. بررسی Health و Smoke Test سناریو 1.
 5. Rollback با Image Tag قبلی (نه با `git revert`).
 
-## ۸. آنچه هنوز وجود ندارد
+## ۸. وضعیت پیاده‌سازی
 
-هیچ Dockerfile، Compose یا Manifest ساخته نشده است. اولین آن‌ها در Phase 13 ساخته می‌شود و در `PROJECT_STATUS.md` ثبت می‌گردد.
+- **Phase 13 (انجام شد):** `deploy/docker/Dockerfile` مشترک، `docker-compose.yml` با ۱۳ سرویس و Profile `observability`، مستند [Docker](../learning/docker.md) و [Runbook](../operations/runbook.md).
+- **Phase 14 (انجام شد):** Manifestها در `deploy/kubernetes/`، Chart در `deploy/helm/travelhub/`، پایان‌های `/health/live` و `/health/ready`، HPA برای Reservation و Wallet، و تصمیم Service Discovery در [ADR-011](../decisions/ADR-011-kubernetes-service-discovery.md). مستند [Kubernetes](../learning/kubernetes.md).
+- **CI/CD (Phase 15):** `.gitlab-ci.yml` با مراحل Restore تا Deploy؛ مستند [CI/CD](../learning/cicd.md).

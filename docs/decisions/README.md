@@ -20,6 +20,7 @@
 | [ADR-008](ADR-008-shared-kernel-money.md) | `Money` و `Currency` به‌عنوان Shared Kernel | پذیرفته |
 | [ADR-009](ADR-009-in-process-mediator.md) | Mediator داخلی به‌جای MediatR | پذیرفته |
 | [ADR-010](ADR-010-token-service.md) | سرویس توکن: JWT + Identity.Api به‌جای OpenIddict کامل | پذیرفته |
+| [ADR-011](ADR-011-kubernetes-service-discovery.md) | Service Discovery در Kubernetes: DNS بومی به‌جای Consul | پذیرفته |
 
 ## وضعیت‌های ممکن
 
